@@ -93,7 +93,7 @@
       "title": "Local image upload: consent, memory-only display, honest source labels",
       "given": "The user has authorized, de-identified JPG/PNG/WebP images (not DICOM) and opens Upload local images.",
       "when": "They select a white-light original and optional fluorescence/prediction/overlay, tick consent, and load; or restore demo / reload.",
-      "then": "Without consent nothing loads; after loading the source pill/title/tags read 本机上传图像/未上传服务器/未运行推理; AI summary shows 未运行真实模型/不适用/— and hides demo Dice; the review packet labels 本机上传图像 and says no real inference; missing optional views cannot be selected; restore or reload returns to demo assets; uploaded images are blob URLs and are not sent to a server or written to localStorage.",
+      "then": "Without consent nothing loads; after loading the source pill/title/tags read 本机上传图像/未上传服务器/未运行推理; the right card switches to 图像与图层 (用户上传图层; 白光原图 已加载, 叠加层/预测层 已上传 or 未提供) and hides demo Dice/disease numbers; the review packet labels 本机上传图像 and says no real inference; missing optional views cannot be selected; restore or reload returns to demo assets; uploaded images are blob URLs and are not sent to a server or written to localStorage.",
       "tags": ["data-boundary", "visibility", "review"],
       "status": "implemented_self_test",
       "evidence": "v0.4 demo (demo/hui-yuan-tu/app/index.html); Chrome CDP E2E 2026-12-20 28/28 PASS (examples/output-sample/e2e-v04-28of28.txt); uploads are blob URLs in memory only; no DICOM; no real inference; no automatic PHI detection"

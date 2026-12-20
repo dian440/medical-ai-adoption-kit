@@ -17,7 +17,7 @@
 
 ### Added
 - **Local image upload** (v0.4): white-light original (required) + optional fluorescence / prediction / overlay; JPG/PNG/WebP; **not DICOM**; authorization/de-identification consent required; images displayed from `blob:` URLs **in memory only** — never sent to a server, never written to localStorage; restore demo / reload returns to demo images; missing optional views are disabled.
-- Upload-mode honesty: source labels switch to 本机上传图像 / 未上传服务器 / 未运行推理; AI summary shows 未运行真实模型 / 不适用 / — and hides demo disease/Dice numbers; review packet labels local upload and no real inference; upload mode footer boundary updated.
+- Upload-mode honesty: source labels switch to 本机上传图像 / 未上传服务器 / 未运行推理; the right card switches from AI 分析摘要 to **图像与图层** (用户上传图层; 白光原图 已加载, 叠加层/预测层 已上传/未提供) and hides demo disease/Dice numbers; the review packet labels local upload and no real inference; upload mode footer boundary updated.
 - `docs/data-and-open-datasets.md` + `docs/open-dataset-list.csv`: open datasets (ToothFairy3, DENTEX, AbscessHeNe, STIR, TCIA, etc.), licenses, why no open paired jaw-osteomyelitis dataset was found, and a staged real-data/training roadmap; product references (Pearl, Overjet, Aidoc, etc.).
 - `examples/output-sample/e2e-v04-28of28.txt` (Chrome CDP E2E 28/28 PASS), v04 screenshots, R9 in `examples/hui-yuan-tu/acceptance.json`.
 - Demo landing page updated to v0.4; README explains built-in synthetic illustrations and the three real-data paths.

@@ -301,7 +301,7 @@ kbd{font-family:Bahnschrift,Consolas,monospace;font-size:9.5px;border:1px solid 
     </div>
     <div class="top-meta">
       <span class="pill demo" id="sourcePill"><i></i>病例 000 · 演示数据</span>
-      <span class="pill muted">仅仿真 · 非临床验证</span>
+      <span class="pill muted" id="boundaryPill">仅仿真 · 非临床验证</span>
       <button class="btn ghost" id="btnWhy">为什么是现在</button>
       <button class="btn ghost" id="btnAccept">验收自测</button>
       <button class="btn ghost" id="btnInbox">复核收件箱 <span class="count-badge zero" id="inboxCount">0</span></button>
@@ -374,15 +374,15 @@ kbd{font-family:Bahnschrift,Consolas,monospace;font-size:9.5px;border:1px solid 
 
     <aside class="side">
       <section class="card summary" aria-label="AI分析摘要" id="aiSummary">
-        <div class="card-head compact"><span class="eyebrow">02 / AI 分析摘要</span><span class="mini-tag" id="aiTag">演示数据</span></div>
+        <div class="card-head compact"><span class="eyebrow" id="aiEyebrow">02 / AI 分析摘要</span><span class="mini-tag" id="aiTag">演示数据</span></div>
         <div class="model-row">
           <span class="model-name" id="modelName">DualUNet 双分支</span>
           <span class="model-note" id="modelNote">同批仿真 0.9155 vs 0.9148 · Δ0.0007 · p=0.535 不显著</span>
         </div>
         <div class="metrics">
-          <div><span class="m-label">平均 Dice</span><span class="m-val" id="diceVal">0.925</span></div>
-          <div><span class="m-label">正常骨</span><span class="m-val" id="boneVal">0.979</span></div>
-          <div><span class="m-label">炎症</span><span class="m-val accent" id="inflVal">0.871</span></div>
+          <div><span class="m-label" id="mLabDice">平均 Dice</span><span class="m-val" id="diceVal">0.925</span></div>
+          <div><span class="m-label" id="mLabBone">正常骨</span><span class="m-val" id="boneVal">0.979</span></div>
+          <div><span class="m-label" id="mLabInfl">炎症</span><span class="m-val accent" id="inflVal">0.871</span></div>
         </div>
         <div class="micro" id="aiMicro">预计算演示输出，不运行真实推理；模型不显著不换，不代表已验证。</div>
       </section>
@@ -638,28 +638,36 @@ kbd{font-family:Bahnschrift,Consolas,monospace;font-size:9.5px;border:1px solid 
     // Keep demo-specific disease/metrics labels out of upload mode.
     const ct = $('#caseTitle'), sid = $('#sampleId'), sub = $('#caseSub'), ts = $('#tagSource'), tb = $('#tagBoundary');
     const at = $('#aiTag'), mn = $('#modelName'), mnote = $('#modelNote'), dv = $('#diceVal'), bv = $('#boneVal'), iv = $('#inflVal'), am = $('#aiMicro'), lg = $('#legendBox');
+    const bp = $('#boundaryPill'), ey = $('#aiEyebrow'), ml1 = $('#mLabDice'), ml2 = $('#mLabBone'), ml3 = $('#mLabInfl');
+    const upSub = {white:'White Light · 上传原图', fluorescence:'Fluorescence · 上传荧光', prediction:'Prediction · 上传预测层', overlay:'Overlay · 上传叠加层'};
     if(isUp){
+      if(bp) bp.textContent = '用户上传 · 非临床验证';
       if(ct) ct.textContent = '本机上传图像 · 阅片与复核';
       if(sid) sid.textContent = '本机';
       if(sub) sub.textContent = '上传者提供 / 不上传服务器';
       if(ts) ts.textContent = '本机上传';
       if(tb) tb.textContent = '未运行推理';
-      if(at) at.textContent = '不适用';
-      if(mn) mn.textContent = '未运行真实模型';
-      if(mnote) mnote.textContent = '预测/叠加由上传者提供；本页不产生模型输出';
-      if(dv) dv.textContent = '—'; if(bv) bv.textContent = '—'; if(iv) iv.textContent = '—';
-      if(am) am.textContent = '本机上传模式：不运行真实推理；无 Dice/置信度输出；非临床、非医疗器械。';
+      if(ey) ey.textContent = '02 / 图像与图层';
+      if(at) at.textContent = '本机上传';
+      if(mn) mn.textContent = '用户上传图层';
+      if(mnote) mnote.textContent = '未运行模型 · 预测/叠加由上传者提供';
+      if(ml1) ml1.textContent = '白光原图'; if(ml2) ml2.textContent = '叠加层'; if(ml3) ml3.textContent = '预测层';
+      if(dv) dv.textContent = '已加载'; if(bv) bv.textContent = (state.uploaded && state.uploaded.overlay) ? '已上传' : '未提供'; if(iv) iv.textContent = (state.uploaded && state.uploaded.prediction) ? '已上传' : '未提供';
+      if(am) am.textContent = '本机上传模式：只做阅片/反馈/复核；不运行真实 AI 推理；Dice/置信度不适用；图像未上传服务器；非临床。';
       if(lg) lg.style.display = 'none';
       const fs = $('#footSource'); if(fs) fs.textContent = '本机上传图像（用户提供，授权/去标识由上传者确认）· 未上传服务器 · 未运行推理 · 非临床验证 · 非医疗器械';
     } else {
+      if(bp) bp.textContent = '仅仿真 · 非临床验证';
       if(ct) ct.textContent = '颌骨骨髓炎 · 双模态影像';
       if(sid) sid.textContent = '样本 000';
       if(sub) sub.textContent = '白光 + 荧光（ICG）';
       if(ts) ts.textContent = 'AI 预计算输出';
       if(tb) tb.textContent = '演示数据';
+      if(ey) ey.textContent = '02 / AI 分析摘要';
       if(at) at.textContent = '演示数据';
       if(mn) mn.textContent = 'DualUNet 双分支';
       if(mnote) mnote.textContent = '同批仿真 0.9155 vs 0.9148 · Δ0.0007 · p=0.535 不显著';
+      if(ml1) ml1.textContent = '平均 Dice'; if(ml2) ml2.textContent = '正常骨'; if(ml3) ml3.textContent = '炎症';
       if(dv) dv.textContent = '0.925'; if(bv) bv.textContent = '0.979'; if(iv) iv.textContent = '0.871';
       if(am) am.textContent = '预计算演示输出，不运行真实推理；模型不显著不换，不代表已验证。';
       if(lg) lg.style.display = '';
@@ -681,10 +689,10 @@ kbd{font-family:Bahnschrift,Consolas,monospace;font-size:9.5px;border:1px solid 
       $('#overlayStack').classList.remove('show');
     } else {
       $('#viewName').textContent = markOff ? '叠加显示 · 标记已关' : v.name;
-      $('#viewSub').textContent = markOff ? '仅白光原图 · 未遮挡' : v.sub;
+      $('#viewSub').textContent = markOff ? '仅白光原图 · 未遮挡' : (isUp ? upSub[state.view] : v.sub);
       $('#stageNote').textContent = markOff
         ? (isUp ? '本机上传 · 叠加标记已隐藏 · 仅显示本机原图' : '模型标记已隐藏 · 仅显示白光原图')
-        : (isUp ? '本机上传图像 · 未运行真实推理 · 不读取模型输出（除非你上传预测/叠加）' : ('模型：DualUNet 双分支 · ' + v.note));
+        : (isUp ? '用户上传图层 · 未运行真实推理 · 不读取模型输出' : ('模型：DualUNet 双分支 · ' + v.note));
       // layers
       ['imgWhite','imgFluo','imgPred'].forEach(id=>$('#'+id).classList.remove('show'));
       $('#overlayStack').classList.remove('show');

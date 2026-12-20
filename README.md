@@ -117,6 +117,10 @@ Real images are possible, but three distinct paths must not be mixed: (1) **open
 
 **v0.4 local upload**: open the demo → **上传本机图像** → select white-light original (+ optional fluorescence/prediction/overlay) → tick authorization/de-identification confirmation → load. **No real inference is run**; prediction/overlay layers must be supplied by you. Uploads are blob URLs in memory only, never sent to a server, never written to localStorage; missing optional views are disabled; **restore demo / reload** returns to demo images. Not a DICOM viewer; not for diagnosis.
 
+![Real-image upload demo: DENTEX val_15 panoramic X-ray with ground-truth annotation overlay, labelled NOT an AI prediction](docs/real-example/dentex-upload-demo.png)
+
+*Real-image upload example: DENTEX validation `val_15` panoramic X-ray + DENTEX **ground-truth** annotation overlay (not AI prediction) loaded locally in v0.4. Screenshot and DENTEX-derived image: **CC BY-NC-SA 4.0**, separate from the MIT code license — see [docs/real-example/README.md](docs/real-example/README.md). Not jaw osteomyelitis/ICG; not model output; no clinical claim.*
+
 Also see [model-not-switched](examples/model-not-switched/evidence-boundary.md): an **internal experiment note** reports same-batch simulation, UNet 0.9148 vs DualUNet 0.9155, paired test p=0.535 (not significant) → do not switch models; look for the largest disagreement cases first. **n, aggregation, test method and raw record are not yet verified**; it is an evidence-boundary worked example, not a verified clinical outcome.
 
 ### What was actually self-tested (2026-12-20, Chrome, developer + automated self-test)
