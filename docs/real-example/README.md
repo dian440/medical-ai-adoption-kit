@@ -7,6 +7,8 @@
 
 It is included here only to show how a real, publicly licensed research image can be loaded into the local upload demo. It is **not** jaw osteomyelitis, **not** CT/CBCT, **not** ICG fluorescence, and **not** model output.
 
+`demo-v04.gif` is a 7-step demo loop captured from the same local upload session (upload modal → overlay → back to original → feedback + needs-review → review packet → inbox → dashboard). Same CC BY-NC-SA 4.0 terms apply; the GT annotation overlay watermark is visible in the frames.
+
 ## Source and citation
 
 - Dataset: **DENTEX — Dental Enumeration and Diagnosis on Panoramic X-rays Challenge** (MICCAI 2023).

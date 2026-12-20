@@ -43,6 +43,7 @@ REQUIRED = [
     "docs/launch-posts.md", "docs/cross-link.md", "docs/demo.gif",
     "docs/agent-compatibility.md", "docs/social-preview.png",
     "docs/real-example/dentex-upload-demo.png", "docs/real-example/README.md",
+    "docs/real-example/demo-v04.gif",
 ]
 
 

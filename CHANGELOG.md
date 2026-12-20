@@ -21,6 +21,7 @@
 - `docs/data-and-open-datasets.md` + `docs/open-dataset-list.csv`: open datasets (ToothFairy3, DENTEX, AbscessHeNe, STIR, TCIA, etc.), licenses, why no open paired jaw-osteomyelitis dataset was found, and a staged real-data/training roadmap; product references (Pearl, Overjet, Aidoc, etc.).
 - `examples/output-sample/e2e-v04-28of28.txt` (Chrome CDP E2E 28/28 PASS), v04 screenshots, R9 in `examples/hui-yuan-tu/acceptance.json`.
 - Demo landing page updated to v0.4; README explains built-in synthetic illustrations and the three real-data paths.
+- **Final UI/polish (post user screenshot feedback):** upload mode right card replaced by 图像与图层 (no empty dice dashes); top pill “用户上传 · 非临床验证”; view subtitles de-AI'd; review packet modal header switches to 上级复核包（本机上传） with local-upload copy; generic next-step; screenshots at 1600×900 without toast; `docs/real-example/demo-v04.gif` (7-frame real-image demo loop) and `dentex-upload-demo.png`; repository About description fixed (ASCII) and updated to v0.4.
 
 ### Boundaries
 - **No real AI inference** in v0.4: prediction/overlay must be supplied by the uploader; not a DICOM viewer; no automatic PHI detection; uploader responsible for authorization/de-identification.
