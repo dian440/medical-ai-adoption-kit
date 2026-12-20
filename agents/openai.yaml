@@ -1,0 +1,4 @@
+interface:
+  display_name: "Medical AI Adoption Kit"
+  short_description: "Turn clinical pain into adoption briefs, acceptance criteria, tests, pilot plans and evidence audits."
+  default_prompt: "Use $medical-ai-adoption to turn this clinical workflow into an adoption brief, R1–R6 acceptance criteria, T1–T5 test plan and a bounded 30-day pilot. Use demo data only; never invent users, doctors or clinical validation."

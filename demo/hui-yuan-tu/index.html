@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>回原图 · 影像AI采纳工作台 v0.3｜本机产品级原型</title>
+<style>
+:root{--ink:#06101d;--panel:rgba(13,28,47,.86);--line:rgba(175,205,235,.16);--text:#eaf1f8;--muted:#9db0c5;--dim:#71869b;--gold:#d8b26e;--gold2:#f0d59b;--teal:#59c9d8;--red:#ff5f5f;--blue:#6fa9ff}
+*{box-sizing:border-box}body{margin:0;font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;background:radial-gradient(1000px 600px at 78% -10%,rgba(44,137,168,.18),transparent 60%),linear-gradient(155deg,#06101d,#081726 46%,#06111f);color:var(--text);min-height:100vh}
+a{color:inherit;text-decoration:none}button,a{font:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:22px 28px 30px}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:4px 0 20px}
+.brand{display:flex;align-items:center;gap:12px}.mark{width:46px;height:46px;border:1px solid rgba(216,178,110,.75);border-radius:12px;display:grid;place-items:center;font-size:26px;font-weight:700;color:var(--gold2);background:rgba(216,178,110,.1)}.bn{font-size:24px;font-weight:700;letter-spacing:.06em}.bs{font-size:11px;color:var(--muted);margin-top:4px;letter-spacing:.04em}
+.links{display:flex;gap:20px;font-size:12.5px;color:#c7d5e4;flex-wrap:wrap}.links a:hover{color:var(--gold2)}
+.tag{display:inline-flex;align-items:center;gap:7px;font-size:11px;letter-spacing:.12em;color:var(--gold2);text-transform:uppercase}.tag:before{content:"";width:20px;height:1px;background:var(--gold)}
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:44px;align-items:center;padding:28px 0 40px}
+h1{font-size:54px;line-height:1.18;letter-spacing:.03em;margin:16px 0 14px;font-weight:800}h1 em{font-style:normal;color:var(--gold2)}.lead{font-size:16px;line-height:1.9;color:#c0cfe0;max-width:600px;margin:0 0 18px}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 24px}.chip{font-size:11px;border:1px solid var(--line);border-radius:20px;padding:6px 10px;color:#c5d4e4;background:rgba(9,24,40,.55)}.chip.ok{color:#a9eed0;border-color:rgba(87,214,160,.4);background:rgba(87,214,160,.08)}.chip.warn{color:#f6d6a2;border-color:rgba(255,180,92,.4);background:rgba(255,180,92,.07)}.chip.demo{color:var(--gold2);border-color:rgba(216,178,110,.35)}
+.cta{display:flex;gap:10px;flex-wrap:wrap}.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:10px;font-size:13px;font-weight:700;border:1px solid var(--line);color:#e8f0f8;background:rgba(11,26,44,.65)}.btn:hover{border-color:rgba(216,178,110,.65)}.btn.gold{background:linear-gradient(135deg,#e4c283,#bd9250);color:#152132;border-color:rgba(216,178,110,.7)}.btn.gold:hover{background:linear-gradient(135deg,#f0d59b,#cba35f)}
+.shot{position:relative}.shot img{width:100%;display:block;border-radius:14px;border:1px solid rgba(180,210,235,.2);box-shadow:0 28px 70px rgba(0,0,0,.55)}.shot:after{content:"";position:absolute;inset:-14px;border:1px solid rgba(216,178,110,.15);border-radius:22px;pointer-events:none;z-index:-1}.caption{font-size:10.5px;color:var(--dim);margin-top:9px;text-align:right}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:20px 0;margin:6px 0 44px}.stat b{display:block;font-family:Bahnschrift,Consolas,monospace;font-size:30px;color:var(--gold2);font-weight:600;letter-spacing:.02em}.stat span{font-size:11.5px;color:var(--muted);display:block;margin-top:4px;line-height:1.55}
+section{padding:6px 0 46px}.sec-h{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:22px}.sec-h h2{font-size:25px;margin:0;letter-spacing:.04em}.sec-h span{font-size:10.5px;color:var(--dim);letter-spacing:.12em}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}.card{border:1px solid var(--line);border-radius:14px;background:linear-gradient(155deg,rgba(14,31,51,.85),rgba(9,22,39,.82));padding:19px 20px}.card h3{font-size:14px;margin:0 0 8px;color:var(--gold2);letter-spacing:.03em}.card p{font-size:12.5px;line-height:1.85;color:#c5d4e5;margin:0}.card p b{color:#fff}.quote{border-left:2px solid var(--gold);padding-left:14px;font-size:15px;line-height:1.8;color:#edf4fa;margin:12px 0 0}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.step{border:1px solid var(--line);border-radius:12px;padding:16px 15px;background:rgba(8,21,37,.55)}.num{font-family:Bahnschrift,Consolas,monospace;font-size:22px;color:var(--gold);display:block;margin-bottom:8px}.step h4{font-size:13px;margin:0 0 6px}.step p{font-size:11px;line-height:1.7;color:var(--muted);margin:0}
+table{width:100%;border-collapse:collapse;font-size:11.5px}th{text-align:left;color:var(--gold2);font-weight:600;border-bottom:1px solid var(--line2);padding:9px 8px;background:rgba(4,13,23,.35)}td{border-bottom:1px solid var(--line);padding:9px 8px;vertical-align:top;line-height:1.6;color:#c9d7e6}.ok{color:#a9efd2}.warn{color:#f2d39c}.todo{color:#a9b8c8}
+.cta-band{border:1px solid rgba(216,178,110,.35);border-radius:16px;padding:24px 26px;background:linear-gradient(145deg,rgba(216,178,110,.10),rgba(15,36,58,.8));display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:30px}.cta-band h3{font-size:20px;margin:0 0 5px}.cta-band p{font-size:12px;color:var(--muted);margin:0;line-height:1.7}
+footer{border-top:1px solid var(--line);padding-top:16px;font-size:10.5px;color:var(--dim);line-height:1.8}.footrow{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}
+@media(max-width:900px){.hero{grid-template-columns:1fr;gap:26px}h1{font-size:40px}.cols{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}.stats{grid-template-columns:1fr 1fr}.links{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="nav">
+    <div class="brand"><div class="mark">回</div><div><div class="bn">回原图</div><div class="bs">HUI YUAN TU · 影像 AI 采纳工作台</div></div></div>
+<div class="links"><a href="#why">为什么是现在</a><a href="#how">它做什么</a><a href="#accept">验收状态</a><a href="#next">v0.3</a><a href="app/index.html">打开原型 →</a></div>
+  </nav>
+
+  <div class="hero">
+    <div>
+      <span class="tag">OPEN-SOURCE LOCAL PRODUCT PROTOTYPE · v0.3</span>
+      <h1>让影像 AI 进科室，<br>让医生随时回到<em>原图</em>。</h1>
+      <p class="lead">一个面向“基层影像 AI 临床采纳”的开源交互原型：AI 标记可以关掉，医生能一键回到白光原图，能标漏标/误标/遮挡，并把“需复核”交给上级。<b>先把“敢用”做出来，再接模型。</b></p>
+      <div class="chips"><span class="chip ok">v0.3 本机产品级原型 · E2E 29/29</span><span class="chip ok">R1–R4 + R7–R8 已实现</span><span class="chip warn">R5 部分</span><span class="chip warn">R6 真实用户测试未执行</span><span class="chip demo">演示数据 · 非临床 · 非器械 · 无后端</span><span class="chip">本机运行 · 不上传</span></div>
+      <div class="cta"><a class="btn gold" href="app/index.html">打开交互原型 →</a><a class="btn" href="README.md">查看 README / 边界</a></div>
+    </div>
+    <div class="shot"><img src="screenshots/02_叠加复核_反馈.png" alt="回原图工作台 v0.3 叠加复核界面（演示数据）"><div class="caption">回原图 · 影像AI采纳工作台 v0.3｜截图为本机运行，演示态样例，非真实用户</div></div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b>4</b><span>视图：白光 / 荧光 / 预测 / 叠加</span></div>
+    <div class="stat"><b>1</b><span>次操作回到白光原图</span></div>
+    <div class="stat"><b>6</b><span>反馈/处置动作：漏标·误标·遮挡·采纳·需复核·退回</span></div>
+    <div class="stat"><b>0</b><span>真实患者数据 / 未接 HIS/PACS / 未临床验证</span></div>
+  </div>
+
+  <section id="why">
+    <div class="sec-h"><h2>为什么是现在：十五五与“最后一公里”</h2><span>POLICY → PRODUCT</span></div>
+    <div class="cols">
+      <div class="card"><h3>政策已给出时间表</h3><p>《十五五规划纲要》提出全面实施“人工智能+”行动、实施<b>医疗卫生强基工程</b>、基本实现<b>县域医共体全覆盖</b>、探索数智技术提高基层医疗服务能力。国卫办规划发〔2025〕30号进一步提出：到 <b>2027</b> 年形成一批临床专病专科<b>垂直大模型和智能体应用</b>；到 <b>2030</b> 年基层诊疗智能辅助<b>基本实现全覆盖</b>、二级以上医院<b>普遍开展医学影像智能辅助诊断</b>。</p></div>
+      <div class="card"><h3>但医生先问的不是 Dice</h3><p>而是：<b>标记遮住原图怎么办？能不能一键回到原图？发现漏标/误标怎么反馈？上级怎么复核？</b> 模型与三类证在加速，下一阶段缺的是能回退、可反馈、可复核的<b>采纳层</b>。这就是「回原图」的切口。</p><div class="quote">“让医生看清模型标记，也能随时回到原图。”</div></div>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="sec-h"><h2>它做什么：一条可验收的“采纳”工作流</h2><span>WHAT IT DOES</span></div>
+    <div class="steps">
+      <div class="step"><span class="num">01</span><h4>四视图对照</h4><p>白光原图 / 荧光（ICG）/ 预测 / 叠加，一键切换；当前视图标签明确。</p></div>
+      <div class="step"><span class="num">02</span><h4>一键回原图</h4><p>任意视图点“↩ 回到原图”或按 R；立即只显示白光原图，并累计次数。</p></div>
+      <div class="step"><span class="num">03</span><h4>标记显隐与反馈</h4><p>叠加标记可关；选漏标/误标/遮挡，在图上落点；记录时间/坐标/视图；可撤销。</p></div>
+      <div class="step"><span class="num">04</span><h4>处置与复核包</h4><p>采纳/需复核/退回；生成“上级复核包”（当前视图、处置、回原图次数、反馈、边界），可复制/下载。</p></div>
+    </div>
+  </section>
+
+  <section id="accept">
+    <div class="sec-h"><h2>验收状态：写得清，才敢被追问</h2><span>ACCEPTANCE · 开发自测 ≠ 用户验证</span></div>
+    <table>
+      <thead><tr><th style="width:54px">编号</th><th style="width:150px">验收标准</th><th>v0.3 状态</th><th>说明 / 边界</th></tr></thead>
+      <tbody>
+        <tr><td>R1</td><td>一键回原图</td><td class="ok">已实现（开发自测）</td><td>金色按钮 / R 键；累计“本次回原图”次数。</td></tr>
+        <tr><td>R2</td><td>四视图切换</td><td class="ok">已实现（开发自测）</td><td>白光/预测/叠加/荧光；互斥显示；不写回原图。手动自测记录覆盖白光/预测/叠加；荧光未单独点测。</td></tr>
+        <tr><td>R3</td><td>标记显隐，不遮挡原图</td><td class="ok">已实现（开发自测）</td><td>叠加视图内“叠加标记显示”开关；预测通过切回原图/叠加不显示；连续透明度滑块未做。</td></tr>
+        <tr><td>R4</td><td>漏标/误标/遮挡 + 本地记录</td><td class="ok">已实现（开发自测）</td><td>图上落点、编号、列表、撤销、清空、toast、localStorage；E2E覆盖漏标+复核；遮挡/撤销/清空与误标未逐一自动测。</td></tr>
+        <tr><td>R5</td><td>仅演示数据；显著标识；不接真实患者</td><td class="warn">部分</td><td>页面已标演示数据/非临床；本机存储；不接 HIS/PACS；无独立隐私审计。</td></tr>
+        <tr><td>R6</td><td>3–5 位医学生/低年资医生真实用户测试</td><td class="todo">未执行</td><td>v57测试卡（T1–T5/U1–U5）已备；当前无真实用户/医生结果。</td></tr>
+        <tr><td>R7</td><td>复核收件箱：待复核→已复核/重新打开</td><td class="ok">已实现；E2E 29/29</td><td>生成复核包 PKT-001；收件箱查看/标记/重开；本机localStorage；非真实审计。</td></tr>
+        <tr><td>R8</td><td>审计日志 / 数据看板 / 导出 / 重置</td><td class="ok">已实现；E2E 29/29</td><td>关键事件日志、指标、审计JSON、指标CSV、重置；无后端；导出文件本机生成。</td></tr>
+      </tbody>
+    </table>
+    <div class="card" style="margin-top:14px"><p><b>不冒充：</b>本页是本机产品级原型（v0.3）；收件箱/审计/看板均存浏览器localStorage，<b>无后端/登录/角色/真实审计留存</b>；界面里的漏标/误标/需复核/回原图1次是<b>演示态样例</b>，不是真实用户反馈；不运行真实推理；不是 Agent/大模型；不是医疗器械；未临床验证；未接真实患者。模型指标为演示数据；0.9148/0.9155/p=0.535 为内部实验笔记（n/方法待核）。</p></div>
+  </section>
+
+  <section id="next">
+    <div class="sec-h"><h2>v0.3：把“学生 demo”做成可演示的产品闭环</h2><span>WHAT'S NEW · NEXT</span></div>
+    <div class="cols">
+      <div class="card"><h3>v0.3 已实现（本机）</h3><p>在 v0.2 的四视图/回原图/显隐/反馈/处置/复核包之上，新增：<b>上级复核收件箱</b>（PKT-001，待复核→已复核/重开）、<b>审计日志</b>（视图/回原图/反馈/复核/导出等）、<b>数据看板</b>（回原图次数、反馈分布、复核包状态、日志）、<b>审计JSON/指标CSV导出</b>、<b>重置演示</b>；Chrome CDP E2E <b>29/29</b> 通过。仍为本机localStorage、无后端/登录/真实审计留存。</p></div>
+      <div class="card"><h3>v0.4 计划（未做）</h3><p>后端 API + 数据库 + 登录/角色/权限 + 服务端审计 + 部署；真实用户测试（T1–T5/U1–U5）+ 1–2位医生/行业评审；按真实反馈迭代。<b>仍仅演示/脱敏数据，不接真实患者；不做临床验证/医疗器械宣称。</b></p></div>
+    </div>
+  </section>
+
+  <div class="cta-band">
+    <div><h3>如果你是医生、产品经理或工程师，欢迎来“挑毛病”</h3><p>我们最想要的是真实批评：哪一步最不真实？最不放心什么？最该先改哪件事？<br>不是求背书；不涉患者数据；结果只用于产品迭代。v51 有15分钟评审卡。</p></div>
+    <div class="cta"><a class="btn gold" href="app/index.html">打开原型 →</a><a class="btn" href="#why">看政策依据</a></div>
+  </div>
+
+  <footer>
+    <div class="footrow"><span>回原图 · 影像 AI 采纳工作台 v0.3 · 本机产品级原型（演示数据/非临床验证/非医疗器械/无后端）</span><span>孙浴滇｜智能医学工程 2024级｜2028届</span></div>
+    <div style="margin-top:8px">政策来源：十五五规划纲要（gov.cn，2026-03-13）；国卫办规划发〔2025〕30号（gov.cn，2025-10-20）。本页为个人学习/备赛作品，不代表任何公司/医院；未获任何机构背书。</div>
+  </footer>
+</div>
+</body>
+</html>

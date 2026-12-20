@@ -1,0 +1,71 @@
+{
+  "title": "Example medical AI workflow — adoption acceptance",
+  "version": "0.1",
+  "stage": "prototype",
+  "evidence_status": "developer_self_test",
+  "data_boundary": "Demo/simulated data only; no real patient data; no HIS/PACS integration.",
+  "not_clinical_validation": true,
+  "non_clinical_statement": "This is a design prototype, not a medical device and not clinically validated.",
+  "requirements": [
+    {
+      "id": "R1",
+      "title": "One-click return to original",
+      "given": "The user is viewing the AI overlay or prediction view.",
+      "when": "The user clicks Back to original or presses R.",
+      "then": "Only the unmodified original image is shown; the view label says Original; the return-to-original counter increments.",
+      "tags": ["rollback", "visibility"],
+      "status": "implemented_self_test",
+      "evidence": "demo app; manual self-test YYYY-MM-DD"
+    },
+    {
+      "id": "R2",
+      "title": "AI layer can be hidden",
+      "given": "The user is viewing the overlay.",
+      "when": "The user turns off Show AI overlay.",
+      "then": "Only the original is visible; the label indicates overlay hidden; turning it on restores the overlay.",
+      "tags": ["visibility"],
+      "status": "implemented_self_test",
+      "evidence": "demo app; manual self-test YYYY-MM-DD"
+    },
+    {
+      "id": "R3",
+      "title": "Flag miss / false / covered",
+      "given": "The user is on an original or overlay view.",
+      "when": "The user selects a feedback type and clicks a point on the image.",
+      "then": "A numbered pin appears at that point and a record is added with type, view, time and x/y; undo/clear works.",
+      "tags": ["feedback"],
+      "status": "implemented_self_test",
+      "evidence": "demo app; manual self-test YYYY-MM-DD"
+    },
+    {
+      "id": "R4",
+      "title": "Needs-review and review packet",
+      "given": "At least one feedback item or a disposition exists.",
+      "when": "The user selects Needs review and generates the review packet.",
+      "then": "A packet is shown with current view, disposition, return count, model summary, feedback list, next step and boundary; copy/download works.",
+      "tags": ["review"],
+      "status": "implemented_self_test",
+      "evidence": "demo app; manual self-test YYYY-MM-DD"
+    },
+    {
+      "id": "R5",
+      "title": "Demo data boundary visible",
+      "given": "The user opens the demo.",
+      "when": "They view the page or any screenshot.",
+      "then": "Demo data, non-clinical and not-a-medical-device labels are visible; no upload occurs.",
+      "tags": ["data-boundary"],
+      "status": "partial",
+      "evidence": "page labels; self-test"
+    },
+    {
+      "id": "R6",
+      "title": "3–5 users can complete the flow",
+      "given": "3–5 medical students / junior clinicians try the demo.",
+      "when": "They complete T1–T4 without help.",
+      "then": "Completion >= 4/5 and mean ease >= 4.0 on a 1–5 scale [tentative target].",
+      "tags": ["usability"],
+      "status": "not_run",
+      "evidence": "not yet collected; test plan in references/test-plan.md"
+    }
+  ]
+}

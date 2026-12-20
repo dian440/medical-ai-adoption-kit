@@ -1,0 +1,994 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>回原图 · 影像AI采纳工作台 v0.3</title>
+<style>
+:root{
+  --ink:#06101d;
+  --ink2:#091828;
+  --panel:rgba(13,28,47,.88);
+  --panel2:rgba(16,35,57,.72);
+  --line:rgba(175,205,235,.14);
+  --line2:rgba(175,205,235,.24);
+  --text:#eaf1f8;
+  --muted:#93a7bd;
+  --dim:#6e8399;
+  --gold:#d8b26e;
+  --gold2:#f0d59b;
+  --teal:#59c9d8;
+  --blue:#6fa9ff;
+  --red:#ff5f5f;
+  --amber:#ffb45c;
+  --green:#57d6a0;
+  --shadow:0 22px 60px rgba(0,0,0,.42);
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{
+  font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;
+  color:var(--text);
+  background:
+    radial-gradient(1100px 700px at 78% -10%, rgba(44,137,168,.18), transparent 62%),
+    radial-gradient(900px 600px at 2% 100%, rgba(185,140,69,.10), transparent 65%),
+    linear-gradient(155deg,#06101d 0%,#081726 46%,#06111f 100%);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;opacity:.26;
+  background-image:linear-gradient(rgba(160,200,235,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(160,200,235,.055) 1px,transparent 1px);
+  background-size:48px 48px;
+  mask-image:linear-gradient(to bottom, rgba(0,0,0,.75), transparent 85%);
+}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:focus-visible, input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.app{position:relative;z-index:1;max-width:1520px;margin:0 auto;padding:20px 30px 16px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:4px 4px 16px}
+.brand{display:flex;align-items:center;gap:14px;min-width:0}
+.mark{
+  width:52px;height:52px;border:1px solid rgba(216,178,110,.75);border-radius:13px;
+  display:grid;place-items:center;font-size:29px;font-weight:700;color:var(--gold2);
+  background:linear-gradient(145deg,rgba(216,178,110,.15),rgba(216,178,110,.03));
+  box-shadow:inset 0 0 0 3px rgba(6,16,29,.7);letter-spacing:0;
+}
+.brand-name{font-size:28px;font-weight:700;letter-spacing:.06em;line-height:1.1;display:flex;align-items:baseline;gap:10px}
+.brand-name small{font-size:10px;letter-spacing:.25em;color:var(--gold);font-weight:400;opacity:.9}
+.brand-sub{font-size:13px;color:var(--muted);margin-top:6px;letter-spacing:.04em}
+.ver{display:inline-block;margin-left:8px;padding:2px 8px;border:1px solid var(--line2);border-radius:20px;font-size:11px;color:var(--gold2);background:rgba(216,178,110,.08)}
+.top-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:22px;padding:7px 12px;font-size:12px;color:#c6d4e3;background:rgba(9,24,40,.6);white-space:nowrap}
+.pill.demo i{width:6px;height:6px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 4px rgba(255,180,92,.12)}
+.pill.muted{color:var(--muted)}
+.btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line2);border-radius:10px;padding:9px 13px;font-size:12px;color:#d6e1ed;background:rgba(12,28,47,.6);transition:.18s}
+.btn:hover{border-color:rgba(216,178,110,.65);background:rgba(216,178,110,.10);color:#fff}
+.btn.gold{border-color:rgba(216,178,110,.72);background:linear-gradient(135deg,#dfbc78,#bd9250);color:#172334;font-weight:700;box-shadow:0 8px 24px rgba(197,155,84,.22)}
+.btn.gold:hover{background:linear-gradient(135deg,#f0d59b,#cba35f);color:#0c1a2a}
+.btn.ghost{background:rgba(9,23,40,.38)}
+.anchor-ribbon{
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  padding:10px 5px;margin-bottom:18px;font-size:12.5px;color:#c5d4e3;letter-spacing:.02em;
+}
+.ribbon-tag{display:inline-flex;align-items:center;gap:7px;color:var(--gold2);font-weight:700;letter-spacing:.1em;font-size:11.5px}
+.ribbon-tag::before{content:"";width:18px;height:1px;background:var(--gold);display:inline-block}
+.anchor-ribbon em{font-style:normal;color:var(--gold2);font-weight:700}
+.sep{color:var(--dim)}
+.ribbon-source{margin-left:auto;color:var(--dim);font-size:11px;letter-spacing:.02em}
+.grid{display:grid;grid-template-columns:minmax(0,1.66fr) minmax(360px,.84fr);gap:18px;align-items:start}
+.card{background:linear-gradient(155deg,rgba(14,31,51,.93),rgba(9,22,39,.9));border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.card::after{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(216,178,110,.42),transparent);pointer-events:none}
+.viewer-card{padding:20px 22px 16px}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.card-head.compact{align-items:center;margin-bottom:10px}
+.eyebrow{font-size:11px;letter-spacing:.16em;color:var(--gold);font-weight:700}
+h1{font-size:22px;margin:7px 0 0;font-weight:700;letter-spacing:.03em;line-height:1.3}
+.head-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;padding-top:4px}
+.sample{font-size:11px;border:1px solid var(--line2);border-radius:6px;padding:4px 8px;color:#d6e3ef;background:rgba(6,16,29,.45)}
+.casesub{font-size:11px;color:var(--dim)}
+.mini-tag{font-size:10.5px;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:4px 9px;white-space:nowrap}
+.mini-tag.rule{color:var(--gold2);border-color:rgba(216,178,110,.25);background:rgba(216,178,110,.06)}
+.stage{
+  position:relative;margin-top:14px;border-radius:13px;overflow:hidden;
+  border:1px solid rgba(148,188,223,.16);
+  background:radial-gradient(800px 400px at 50% 38%,rgba(23,49,72,.65),rgba(4,11,19,.92) 72%);
+  min-height:490px;display:flex;flex-direction:column;
+}
+.stage-glow{position:absolute;inset:0;pointer-events:none;background:linear-gradient(120deg,rgba(89,201,216,.06),transparent 38%,rgba(216,178,110,.05))}
+.stage-top{position:relative;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:14px 16px 0;gap:10px}
+.view-label{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;letter-spacing:.04em;background:rgba(4,12,21,.6);border:1px solid rgba(160,195,225,.17);border-radius:8px;padding:7px 10px;backdrop-filter:blur(8px)}
+.view-label .dot{width:6px;height:6px;border-radius:50%;background:var(--teal);box-shadow:0 0 10px var(--teal)}
+.view-sub{font-size:10px;color:var(--muted);font-weight:400;letter-spacing:.03em}
+.stage-tags{display:flex;gap:6px}
+.stage-tag{font-size:10px;color:#b9c8d8;background:rgba(4,12,21,.55);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
+.image-wrap{position:relative;z-index:2;flex:1;min-height:382px;margin:4px 16px 0;border-radius:9px;overflow:hidden;background:#050c14;cursor:default;user-select:none}
+.image-wrap.selecting{cursor:crosshair}
+.image-wrap::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 80px rgba(0,0,0,.55),inset 0 0 0 1px rgba(165,200,230,.08)}
+.layer{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .16s ease;pointer-events:none}
+.layer.show{opacity:1}
+.overlay-stack{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .16s ease}
+.overlay-stack.show{opacity:1}
+.overlay-stack img{opacity:1}
+#imgOverlayTop{opacity:1}
+.pins{position:absolute;inset:0;z-index:9;pointer-events:none}
+.pin{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;gap:3px;filter:drop-shadow(0 4px 5px rgba(0,0,0,.65));pointer-events:none}
+.pin .head{display:flex;align-items:center;gap:5px;font-size:10px;font-weight:700;color:#08111d;border-radius:6px;padding:3px 7px;white-space:nowrap}
+.pin .stem{width:1px;height:12px;background:currentColor}
+.pin .ring{width:11px;height:11px;border:2px solid currentColor;border-radius:50%;background:rgba(0,0,0,.3)}
+.pin.miss{color:var(--red)} .pin.miss .head{background:var(--red)}
+.pin.false{color:var(--amber)} .pin.false .head{background:var(--amber)}
+.pin.covered{color:var(--blue)} .pin.covered .head{background:var(--blue)}
+.stage-bottom{position:relative;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 17px 14px}
+.legend{display:flex;gap:14px;font-size:10.5px;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:5px}
+.swatch{width:8px;height:8px;border-radius:2px;display:inline-block}
+.swatch.bg{background:#15171a;border:1px solid #333}.swatch.bone{background:var(--blue)}.swatch.infl{background:var(--red)}
+.stage-note{font-size:10.5px;color:var(--dim);text-align:right}
+.stage-hint{position:absolute;left:50%;bottom:52px;transform:translateX(-50%);z-index:6;background:rgba(4,12,21,.86);border:1px solid rgba(216,178,110,.35);color:#e7d6b4;border-radius:20px;padding:5px 12px;font-size:10.5px;opacity:0;transition:.2s;pointer-events:none;white-space:nowrap}
+.image-wrap.selecting ~ .stage-hint{opacity:1}
+.controls{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;flex-wrap:wrap}
+.view-tabs{display:inline-flex;gap:5px;padding:4px;border:1px solid var(--line);border-radius:12px;background:rgba(4,13,23,.52)}
+.view-tab{display:flex;align-items:center;gap:6px;padding:8px 13px;border-radius:8px;font-size:12.5px;color:#aabccf;transition:.16s;letter-spacing:.03em}
+.view-tab:hover{color:#fff;background:rgba(255,255,255,.045)}
+.view-tab.active{background:linear-gradient(135deg,rgba(89,201,216,.20),rgba(89,201,216,.07));color:#d8f7fb;box-shadow:inset 0 0 0 1px rgba(89,201,216,.35)}
+.view-tab .k{font-size:9.5px;color:var(--dim);border:1px solid var(--line);border-radius:3px;padding:0 4px;line-height:1.5}
+.view-tab.active .k{color:var(--teal);border-color:rgba(89,201,216,.4)}
+#btnBackOriginal{padding:10px 16px;font-size:12.5px;border-radius:10px;letter-spacing:.03em}
+#btnBackOriginal .back-icon{font-size:15px;line-height:1}
+#btnBackOriginal .short{font-size:9px;font-weight:400;border:1px solid rgba(23,35,52,.35);border-radius:3px;padding:0 4px;margin-left:2px}
+.under-controls{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px;min-height:28px}
+.toggle-wrap{display:flex;align-items:center;gap:9px;font-size:11px;color:#c7d5e3;letter-spacing:.02em}
+.toggle-wrap.off{opacity:.37;pointer-events:none}
+.switch{position:relative;width:34px;height:18px;display:inline-block;flex:none}
+.switch input{position:absolute;opacity:0;width:0;height:0}
+.switch .slider-ui{position:absolute;inset:0;border-radius:20px;background:rgba(120,145,170,.28);border:1px solid var(--line2);transition:.18s;cursor:pointer}
+.switch .slider-ui::before{content:"";position:absolute;width:12px;height:12px;border-radius:50%;left:2px;top:2px;background:#aebfce;transition:.18s}
+.switch input:checked + .slider-ui{background:rgba(89,201,216,.32);border-color:rgba(89,201,216,.65)}
+.switch input:checked + .slider-ui::before{transform:translateX(16px);background:#d9f8fb}
+.toggle-hint{color:var(--dim);font-size:10px;margin-left:2px}
+.hint{font-size:10px;color:var(--dim);letter-spacing:.01em}
+kbd{font-family:Bahnschrift,Consolas,monospace;font-size:9.5px;border:1px solid var(--line);border-radius:3px;padding:1px 4px;color:#b8c7d7;background:rgba(4,12,21,.4)}
+.side{display:flex;flex-direction:column;gap:14px}
+.side .card{padding:16px 18px}
+.summary .model-row{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:11px}
+.model-name{font-size:14px;font-weight:700;letter-spacing:.03em;color:#edf5fc}
+.model-note{font-size:10.5px;color:var(--dim);letter-spacing:.01em}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.metrics>div{border:1px solid var(--line);background:rgba(4,13,23,.35);border-radius:9px;padding:9px 10px;display:flex;flex-direction:column;gap:3px}
+.m-label{font-size:10px;color:var(--dim);letter-spacing:.04em}
+.m-val{font-family:Bahnschrift,Consolas,monospace;font-size:20px;font-weight:600;color:#e8f0f8;letter-spacing:.02em}
+.m-val.accent{color:var(--gold2)}
+.micro{font-size:10px;color:var(--dim);margin-top:9px;line-height:1.5}
+.review .disposition{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:13px}
+.disp{border:1px solid var(--line);border-radius:9px;padding:9px 6px;font-size:12px;color:#b7c8d9;background:rgba(4,13,23,.35);transition:.16s;letter-spacing:.04em}
+.disp:hover{border-color:var(--line2);color:#fff}
+.disp.active[data-disp=adopt]{background:rgba(87,214,160,.15);border-color:rgba(87,214,160,.65);color:#b8f5d8}
+.disp.active[data-disp=review]{background:rgba(255,180,92,.14);border-color:rgba(255,180,92,.65);color:#ffe0b4}
+.disp.active[data-disp=reject]{background:rgba(255,95,95,.14);border-color:rgba(255,95,95,.65);color:#ffc4c4}
+.feedback-block{border-top:1px solid var(--line);padding-top:11px}
+.fb-head{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:#cfdce9;margin-bottom:8px;letter-spacing:.03em}
+.fb-help{color:var(--dim);font-size:10px}
+.fb-types{display:flex;gap:7px;margin-bottom:8px}
+.fb-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:7px 6px;font-size:11px;color:#b8c9d9;background:rgba(4,13,23,.3);transition:.15s}
+.fb-btn:hover{border-color:var(--line2);color:#fff}
+.fb-btn.active{border-color:var(--gold);background:rgba(216,178,110,.12);color:#f5e4c2}
+.fb-btn .dot{width:6px;height:6px;border-radius:50%;display:inline-block}
+.fb-btn .dot.red{background:var(--red)} .fb-btn .dot.amber{background:var(--amber)} .fb-btn .dot.blue{background:var(--blue)}
+.fb-list{max-height:92px;overflow:auto;border:1px solid var(--line);border-radius:8px;background:rgba(3,10,18,.3);padding:5px 8px;margin-bottom:5px}
+.fb-list .empty{font-size:10px;color:var(--dim);line-height:1.55;padding:4px 1px}
+.fb-item{display:flex;align-items:center;gap:7px;font-size:10.5px;padding:4px 0;border-bottom:1px dashed rgba(160,190,220,.10)}
+.fb-item:last-child{border-bottom:0}
+.fb-item .tag{font-size:9px;border-radius:4px;padding:1px 5px;font-weight:700;color:#07131f}
+.fb-item.miss .tag{background:var(--red)} .fb-item.false .tag{background:var(--amber)} .fb-item.covered .tag{background:var(--blue)}
+.fb-item .meta{color:var(--dim);margin-left:auto;font-family:Bahnschrift,Consolas,monospace;font-size:9.5px}
+.fb-actions{display:flex;justify-content:space-between;gap:8px}
+.link-btn{font-size:10px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;padding:2px 0}
+.link-btn:hover{color:var(--gold2)}
+.review-foot{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);margin-top:11px;padding-top:11px}
+.counter{display:flex;flex-direction:column;gap:1px;min-width:42px}
+.counter span{font-family:Bahnschrift,Consolas,monospace;font-size:20px;line-height:1;color:var(--gold2)}
+.counter small{font-size:9.5px;color:var(--dim)}
+.btn.wide{margin-left:auto;padding:9px 12px;font-size:11.5px;border-radius:9px}
+.btn.wide span{font-size:13px;line-height:1}
+.assistant .chat{display:flex;flex-direction:column;gap:6px;min-height:55px}
+.bot,.user{font-size:11px;line-height:1.62;border-radius:9px;padding:7px 9px;max-width:96%}
+.bot{background:rgba(89,201,216,.075);border:1px solid rgba(89,201,216,.17);color:#c7e5ea;border-top-left-radius:3px}
+.user{background:rgba(216,178,110,.09);border:1px solid rgba(216,178,110,.2);color:#efdfc0;align-self:flex-end;border-bottom-right-radius:3px}
+.quick{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+.quick button{font-size:10px;color:#bfd0e2;border:1px solid var(--line);border-radius:20px;padding:5px 8px;background:rgba(4,13,23,.32)}
+.quick button:hover{border-color:rgba(216,178,110,.55);color:#fff}
+.foot{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap;color:var(--dim);font-size:10px;letter-spacing:.03em;border-top:1px solid var(--line);margin-top:16px;padding:13px 4px 2px}
+.foot b{color:var(--gold);font-weight:700}
+.modal[hidden]{display:none}
+.modal{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:28px;background:rgba(2,8,14,.76);backdrop-filter:blur(10px)}
+.modal-box{width:min(780px,96vw);max-height:90vh;overflow:auto;background:linear-gradient(160deg,#0f2238,#091625);border:1px solid rgba(216,178,110,.35);border-radius:18px;box-shadow:0 40px 100px rgba(0,0,0,.66);padding:25px 28px 22px;position:relative}
+.modal-box.wide{width:min(900px,96vw)}
+.modal-close{position:absolute;right:16px;top:14px;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);color:var(--muted);font-size:17px;line-height:1;display:grid;place-items:center}
+.modal-close:hover{border-color:var(--gold);color:#fff}
+.modal h2{font-size:22px;margin:3px 0 5px;letter-spacing:.04em}
+.modal .sub{font-size:11.5px;color:var(--muted);line-height:1.65;margin-bottom:15px}
+.why-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin:13px 0 10px}
+.why-card{border:1px solid var(--line);border-radius:11px;padding:12px 13px;background:rgba(4,13,23,.32)}
+.why-card h3{font-size:13px;margin:0 0 6px;color:var(--gold2);letter-spacing:.04em}
+.why-card p{font-size:11px;color:#c5d4e4;line-height:1.7;margin:0}
+.why-card p b{color:#fff;font-weight:700}
+.why-card .src{font-size:9.5px;color:var(--dim);margin-top:7px;line-height:1.5}
+.big-stat{font-family:Bahnschrift,Consolas,monospace;font-size:26px;color:var(--gold2);letter-spacing:.02em;margin-right:6px}
+.modal ul{margin:8px 0 0;padding-left:18px;font-size:11px;line-height:1.75;color:#c5d4e4}
+.modal li b{color:#fff}
+.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:17px;flex-wrap:wrap}
+.accept-row{display:flex;gap:10px;align-items:flex-start;border-bottom:1px solid var(--line);padding:10px 0}
+.accept-id{font-family:Bahnschrift,Consolas,monospace;font-size:11px;color:var(--gold);width:30px;padding-top:2px}
+.accept-main{flex:1}
+.accept-title{font-size:12.5px;font-weight:700;margin-bottom:2px}
+.accept-desc{font-size:10.5px;color:var(--muted);line-height:1.6}
+.status-badge{font-size:9.5px;border-radius:20px;padding:3px 8px;white-space:nowrap;border:1px solid var(--line2);color:var(--muted)}
+.status-badge.done{color:#a9eed0;border-color:rgba(87,214,160,.45);background:rgba(87,214,160,.09)}
+.status-badge.part{color:#f6d6a2;border-color:rgba(255,180,92,.4);background:rgba(255,180,92,.07)}
+.status-badge.todo{color:var(--dim)}
+.packet-paper{background:#f8f5eb;color:#12243a;border-radius:10px;padding:20px 22px;font-size:12px;line-height:1.75;box-shadow:0 10px 30px rgba(0,0,0,.3);margin-top:8px}
+.packet-paper h3{margin:0 0 3px;font-size:18px;color:#0b223d;letter-spacing:.03em}
+.packet-paper .pp-sub{font-size:10.5px;color:#66758a;margin-bottom:12px}
+.packet-paper table{width:100%;border-collapse:collapse;margin:8px 0;font-size:11px}
+.packet-paper td{padding:6px 8px;border-bottom:1px solid #ded7c8;vertical-align:top}
+.packet-paper td:first-child{width:92px;color:#66758a;white-space:nowrap}
+.packet-paper .pp-fb{font-size:11px;color:#233c58;margin:3px 0}
+.packet-paper .pp-boundary{margin-top:12px;font-size:9.5px;color:#7d6d4e;border-top:1px solid #ded7c8;padding-top:8px;line-height:1.65}
+/* v0.3 local ops: inbox, audit log, metrics dashboard */
+.count-badge{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 4px;margin-left:4px;border-radius:9px;background:var(--gold);color:#12202c;font-size:9px;font-weight:800;vertical-align:1px}
+.count-badge.zero{background:rgba(160,185,210,.18);color:var(--muted)}
+.inbox-list{max-height:330px;overflow:auto;border:1px solid var(--line);border-radius:10px;margin:8px 0 4px;background:rgba(4,14,24,.28)}
+.inbox-empty{padding:18px 14px;font-size:11.5px;color:var(--muted);line-height:1.7}
+.inbox-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border-bottom:1px solid var(--line);font-size:11px;color:#c7d6e6}
+.inbox-item:last-child{border-bottom:0}
+.inbox-item .in-main{display:flex;flex-direction:column;gap:3px;min-width:0}
+.inbox-item .in-id{font-family:Bahnschrift,Consolas,monospace;color:var(--gold2);font-size:11.5px;letter-spacing:.03em}
+.inbox-item .in-meta{color:var(--dim);font-size:9.5px;line-height:1.5}
+.inbox-item .in-actions{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;flex-shrink:0}
+.inbox-item .btn,.mini-btn{padding:5px 8px;font-size:9.5px;border-radius:7px}
+.mini-btn{border:1px solid var(--line2);background:rgba(12,30,50,.7);color:#dbe7f2;cursor:pointer;font-family:inherit}
+.mini-btn:hover{border-color:var(--gold)}
+.mini-btn.gold{color:var(--gold2);border-color:rgba(216,178,110,.5)}
+.badge-pending{font-size:9px;border-radius:20px;padding:2px 7px;color:#f6d6a2;border:1px solid rgba(255,180,92,.4);background:rgba(255,180,92,.08);white-space:nowrap}
+.badge-done{font-size:9px;border-radius:20px;padding:2px 7px;color:#a9eed0;border:1px solid rgba(87,214,160,.45);background:rgba(87,214,160,.09);white-space:nowrap}
+.dash-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 4px}
+.dash-stat{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:rgba(4,14,24,.35);min-height:64px}
+.dash-stat b{display:block;font-family:Bahnschrift,Consolas,monospace;font-size:25px;font-weight:600;color:var(--gold2);line-height:1.1}
+.dash-stat span{display:block;margin-top:3px;font-size:9.8px;color:var(--muted);line-height:1.45}
+.dash-cols{display:grid;grid-template-columns:1fr 1.15fr;gap:14px;margin-top:12px}
+.dash-panel{border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:rgba(4,14,24,.28);min-height:150px}
+.dash-panel h3{font-size:11px;color:var(--gold2);margin:0 0 9px;letter-spacing:.05em;font-weight:600}
+.bar-row{display:flex;align-items:center;gap:8px;font-size:10.5px;color:#c6d5e5;margin:7px 0}
+.bar-row .bar-lab{flex:0 0 54px;color:var(--muted)}
+.bar-track{flex:1;height:7px;border-radius:4px;background:rgba(160,190,220,.12);overflow:hidden}
+.bar-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,#b58b46,#f0d59b)}
+.bar-fill.blue{background:linear-gradient(90deg,#3f8bb8,#8ed6e8)}
+.bar-fill.red{background:linear-gradient(90deg,#c25757,#ff9c8f)}
+.bar-num{flex:0 0 28px;text-align:right;font-family:Bahnschrift,Consolas,monospace;color:var(--gold2)}
+.log-list{max-height:168px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.log-row{display:flex;gap:8px;padding:5px 7px;border-bottom:1px solid rgba(175,205,235,.08);font-size:9.8px;line-height:1.45;color:#c4d3e3}
+.log-row:last-child{border-bottom:0}
+.log-row time{flex:0 0 67px;color:var(--dim);font-family:Consolas,monospace;font-size:9px;padding-top:1px}
+.log-row .log-type{flex:0 0 80px;color:var(--gold2)}
+.log-empty{padding:12px 10px;font-size:10.5px;color:var(--muted)}
+.dash-boundary{margin-top:10px;font-size:9.5px;color:var(--dim);line-height:1.65}
+.dash-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}
+.modal-box.extra-wide{max-width:980px;width:96vw}
+@media(max-width:760px){.dash-cols{grid-template-columns:1fr}.dash-grid{grid-template-columns:1fr 1fr}.modal-box.extra-wide{max-width:96vw}}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);z-index:200;background:#f6e7c6;color:#102033;padding:10px 16px;border-radius:9px;font-size:12px;box-shadow:0 10px 30px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:.2s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:1120px){.grid{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr}.assistant{grid-column:span 2}.ribbon-source{display:none}}
+@media(max-width:760px){.app{padding:14px 14px 10px}.brand-name{font-size:23px}.top-meta .pill.muted{display:none}.side{grid-template-columns:1fr}.assistant{grid-column:auto}.stage{min-height:350px}.image-wrap{min-height:250px;margin:4px 8px 0}.view-tab{padding:8px 9px}.controls{gap:8px}.foot{font-size:9px}.why-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="mark" aria-hidden="true">回</div>
+      <div>
+        <div class="brand-name">回原图 <small>HUI YUAN TU</small></div>
+        <div class="brand-sub">影像 AI 采纳工作台<span class="ver">产品级原型 v0.3</span></div>
+      </div>
+    </div>
+    <div class="top-meta">
+      <span class="pill demo"><i></i>病例 000 · 演示数据</span>
+      <span class="pill muted">仅仿真 · 非临床验证</span>
+      <button class="btn ghost" id="btnWhy">为什么是现在</button>
+      <button class="btn ghost" id="btnAccept">验收自测</button>
+      <button class="btn ghost" id="btnInbox">复核收件箱 <span class="count-badge zero" id="inboxCount">0</span></button>
+      <button class="btn ghost" id="btnDashboard">数据看板</button>
+    </div>
+  </header>
+
+  <div class="anchor-ribbon">
+    <span class="ribbon-tag">十五五 · 锚点</span>
+    <span>基层影像 AI 的临床采纳</span>
+    <span class="sep">/</span>
+    <span>让医生<em>敢用</em>：可回退 · 可反馈 · 可复核</span>
+    <span class="ribbon-source">AI+医疗卫生：2027 形成垂直大模型与智能体应用 → 2030 基层诊疗智能辅助基本全覆盖</span>
+  </div>
+
+  <main class="grid">
+    <section class="viewer-card card" aria-label="影像审阅区">
+      <div class="card-head">
+        <div>
+          <span class="eyebrow">01 / 影像审阅</span>
+          <h1>颌骨骨髓炎 · 双模态影像</h1>
+        </div>
+        <div class="head-right">
+          <span class="sample">样本 000</span>
+          <span class="casesub">白光 + 荧光（ICG）</span>
+        </div>
+      </div>
+
+      <div class="stage">
+        <div class="stage-glow"></div>
+        <div class="stage-top">
+          <div class="view-label"><span class="dot"></span><span id="viewName">白光原图</span><span class="view-sub" id="viewSub">White Light · 参照</span></div>
+          <div class="stage-tags"><span class="stage-tag">AI 预计算输出</span><span class="stage-tag">演示数据</span></div>
+        </div>
+        <div class="image-wrap" id="imageWrap">
+          <img class="layer show" id="imgWhite" src="assets/white_light.jpg" alt="白光原图（演示数据）">
+          <img class="layer" id="imgFluo" src="assets/fluorescence.jpg" alt="荧光原图（演示数据）">
+          <img class="layer" id="imgPred" src="assets/prediction.jpg" alt="预测分割结果（演示数据）">
+          <div class="overlay-stack" id="overlayStack">
+            <img class="layer show" id="imgOverlayTop" src="assets/overlay.jpg" alt="叠加显示（演示数据）">
+          </div>
+          <div class="pins" id="pins"></div>
+        </div>
+        <div class="stage-hint" id="stageHint">在影像上点击，添加所选反馈标记</div>
+        <div class="stage-bottom">
+          <div class="legend"><span><i class="swatch bg"></i>背景</span><span><i class="swatch bone"></i>正常骨</span><span><i class="swatch infl"></i>炎症</span></div>
+          <div class="stage-note" id="stageNote">模型：DualUNet 双分支 · 预计算演示输出</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="view-tabs" role="tablist" aria-label="视图切换">
+          <button class="view-tab active" role="tab" aria-selected="true" data-view="white"><span class="k">1</span>原图</button>
+          <button class="view-tab" role="tab" aria-selected="false" data-view="prediction"><span class="k">2</span>预测</button>
+          <button class="view-tab" role="tab" aria-selected="false" data-view="overlay"><span class="k">3</span>叠加</button>
+          <button class="view-tab" role="tab" aria-selected="false" data-view="fluorescence"><span class="k">4</span>荧光</button>
+        </div>
+        <button class="btn gold" id="btnBackOriginal" aria-label="回到白光原图"><span class="back-icon">↩</span>回到原图<span class="short">R</span></button>
+      </div>
+      <div class="under-controls">
+        <div class="toggle-wrap off" id="markWrap">
+          <label class="switch" aria-label="叠加标记显隐开关"><input type="checkbox" id="markToggle" checked><span class="slider-ui"></span></label>
+          <span>叠加标记显示</span>
+          <span class="toggle-hint">关闭后只显示白光原图，不遮挡</span>
+        </div>
+        <div class="hint">快捷键 <kbd>1</kbd>–<kbd>4</kbd> 切换视图 · <kbd>R</kbd> 回原图</div>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="card summary" aria-label="AI分析摘要">
+        <div class="card-head compact"><span class="eyebrow">02 / AI 分析摘要</span><span class="mini-tag">演示数据</span></div>
+        <div class="model-row">
+          <span class="model-name">DualUNet 双分支</span>
+          <span class="model-note">同批仿真 0.9155 vs 0.9148 · Δ0.0007 · p=0.535 不显著</span>
+        </div>
+        <div class="metrics">
+          <div><span class="m-label">平均 Dice</span><span class="m-val">0.925</span></div>
+          <div><span class="m-label">正常骨</span><span class="m-val">0.979</span></div>
+          <div><span class="m-label">炎症</span><span class="m-val accent">0.871</span></div>
+        </div>
+        <div class="micro">预计算演示输出，不运行真实推理；模型不显著不换，不代表已验证。</div>
+      </section>
+
+      <section class="card review" aria-label="我的复核">
+        <div class="card-head compact"><span class="eyebrow">03 / 我的复核</span><span class="mini-tag" id="reviewStatusTag">未提交</span></div>
+        <div class="disposition" role="group" aria-label="医生处置">
+          <button class="disp" data-disp="adopt">采纳</button>
+          <button class="disp" data-disp="review">需复核</button>
+          <button class="disp" data-disp="reject">退回</button>
+        </div>
+        <div class="feedback-block">
+          <div class="fb-head"><span>标记问题</span><span class="fb-help">选类型，再点影像落点</span></div>
+          <div class="fb-types">
+            <button class="fb-btn" data-type="miss"><i class="dot red"></i>漏标</button>
+            <button class="fb-btn" data-type="false"><i class="dot amber"></i>误标</button>
+            <button class="fb-btn" data-type="covered"><i class="dot blue"></i>遮挡</button>
+          </div>
+          <div class="fb-list" id="fbList"><div class="empty">还没有反馈标记。点“漏标 / 误标 / 遮挡”，再点图上位置。</div></div>
+          <div class="fb-actions">
+            <button class="link-btn" id="btnUndo">撤销上一条</button>
+            <button class="link-btn" id="btnClear">清空本机记录</button>
+          </div>
+        </div>
+        <div class="review-foot">
+          <div class="counter"><span id="returnCount">0</span><small>本次回原图</small></div>
+          <div class="counter"><span id="fbCount">0</span><small>反馈标记</small></div>
+          <button class="btn gold wide" id="btnPacket">生成上级复核包 <span>→</span></button>
+        </div>
+      </section>
+
+      <section class="card assistant" aria-label="审阅助手">
+        <div class="card-head compact"><span class="eyebrow">04 / 审阅助手</span><span class="mini-tag rule">规则演示 · 非大模型</span></div>
+        <div class="chat" id="chat"><div class="bot">我先看原图，再看预测和叠加。需要时，我可以帮你回到原图、记录问题、生成上级复核包。</div></div>
+        <div class="quick" id="quick">
+          <button data-q="uncertain">哪例最不确定？</button>
+          <button data-q="why">为什么要回原图？</button>
+          <button data-q="next">下一步做什么？</button>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="foot">
+<span>回原图 · 影像 AI 采纳工作台 <b>v0.3</b>｜孙浴滇 · 备赛交互原型（本机演示）</span>
+    <span>演示数据 · 仅仿真 · 非真实患者 · 非临床验证 · 非医疗器械</span>
+    <span>本地运行 · 反馈只存本机浏览器 · 不上传</span>
+  </footer>
+</div>
+
+<!-- 为什么是现在 -->
+<div class="modal" id="modalWhy" hidden>
+  <div class="modal-box wide" role="dialog" aria-modal="true" aria-label="为什么是现在">
+    <button class="modal-close" data-close="modalWhy" aria-label="关闭">×</button>
+    <span class="eyebrow">WHY NOW · 政策锚点</span>
+    <h2>为什么是现在，为什么是基层影像 AI</h2>
+    <div class="sub">不是我给“AI+医疗”套一个热词；是政策已经给出了时间表、场景和验收语言。我要做的，是把它翻译成医生愿意用的产品。</div>
+    <div class="why-grid">
+      <div class="why-card">
+        <h3>十五五规划纲要｜2026-03-13</h3>
+        <p>全面实施<b>“人工智能+”行动</b>；有序推动数智技术在<b>辅助诊疗、精准医疗、健康管理</b>等场景应用；<b>积极探索运用数智技术提高基层医疗服务能力</b>；实施<b>医疗卫生强基工程</b>，基本实现<b>县域医共体全覆盖</b>；推进全民健康数智化建设、检查检验结果共享互认。</p>
+        <div class="src">来源：中国政府网《中华人民共和国国民经济和社会发展第十五个五年规划纲要》，2026-03-13。</div>
+      </div>
+      <div class="why-card">
+        <h3>国卫办规划发〔2025〕30号｜2025-10-20</h3>
+        <p>到 <span class="big-stat">2027</span>年，形成一批临床专病专科<b>垂直大模型和智能体应用</b>，基层诊疗智能辅助等广泛应用；到 <span class="big-stat">2030</span>年，基层诊疗智能辅助<b>基本实现全覆盖</b>，二级以上医院<b>普遍开展医学影像智能辅助诊断</b>。鼓励影像AI从单病种向单个器官多病种发展；同时强调<b>规范安全监管、评测验证、数据安全</b>。</p>
+        <div class="src">来源：国家卫健委等五部门《关于促进和规范“人工智能+医疗卫生”应用发展的实施意见》，中国政府网。</div>
+      </div>
+      <div class="why-card">
+        <h3>我的锚点｜从“模型”到“采纳”</h3>
+        <p>基层影像 AI 最难的最后一公里，不是再涨 0.0007 的 Dice，而是：<b>医生敢不敢用、能不能回到原图、发现偏差能不能反馈、上级能不能复核</b>。所以这个原型叫<b>「回原图」</b>——先把“可回退、可反馈、可复核”做对。</p>
+        <div class="src">2026.12 影像科现场观察（非访谈/试验）＋真实颌骨骨髓炎双模态原型。</div>
+      </div>
+      <div class="why-card">
+        <h3>岗位在变｜从功能到 Agent / 评测</h3>
+<p>2026年公开招聘中，医疗 AI 产品岗已把 <b>Agent Harness、工具调用、任务编排、上下文与记忆、评测监控、安全机制</b>写进职责；联影研究院资深产品岗覆盖<b>医学影像AI辅助诊断、手术导航、具身智能</b>。<b>v0.3 先把“查看→回退→反馈→复核→收件箱/审计/指标”做成可演示闭环；仍是本机演示，非临床；下一步才接真实用户测试与合规后端。</b></p>
+        <div class="src">公开岗位样本：百度昆仑芯招聘页（2026）、联影研究院资深产品经理招聘页；仅作趋势参照。</div>
+      </div>
+    </div>
+    <ul>
+      <li><b>为什么不是通用大模型聊天？</b> 医生要的不是“再聊两句”，而是在自己的阅片工作流里，能一键回原图、能留下可追溯的复核记录。</li>
+      <li><b>为什么不是临床验证？</b> 这是交互原型：演示数据、预计算输出；没接真实患者数据，没做临床评价，不宣称医疗器械。</li>
+    </ul>
+    <div class="modal-actions"><button class="btn" data-close="modalWhy">知道了</button></div>
+  </div>
+</div>
+
+<!-- 验收自测 -->
+<div class="modal" id="modalAccept" hidden>
+  <div class="modal-box wide" role="dialog" aria-modal="true" aria-label="验收自测">
+    <button class="modal-close" data-close="modalAccept" aria-label="关闭">×</button>
+    <span class="eyebrow">ACCEPTANCE · 对照 v49 需求—验收卡</span>
+    <h2>验收自测：R1–R6 现在做到哪</h2>
+    <div class="sub">这是<b>开发自测</b>，不是用户测试。状态依据是你在本次页面里的实际操作；R6 的 3–5 位真实用户测试还没有开始。</div>
+    <div id="acceptList"></div>
+    <div class="micro" style="margin-top:11px">边界：本页为交互原型（演示数据/预计算输出），不运行真实推理、不接 HIS/PACS、不上传；非医疗器械、非临床验证。</div>
+    <div class="modal-actions"><button class="btn" data-close="modalAccept">关闭</button></div>
+  </div>
+</div>
+
+<!-- 上级复核包 -->
+<div class="modal" id="modalPacket" hidden>
+  <div class="modal-box wide" role="dialog" aria-modal="true" aria-label="上级复核包">
+    <button class="modal-close" data-close="modalPacket" aria-label="关闭">×</button>
+    <span class="eyebrow">UPPER-LEVEL REVIEW PACKET · 演示</span>
+    <h2>上级复核包（演示数据）</h2>
+    <div class="sub">对应“基层检查、上级诊断”：基层医生留下“回到原图 / 标记问题 / 处置”的记录，上级医生可快速复核。这里只生成摘要，不联网、不上传。</div>
+    <div class="packet-paper" id="packetPaper"></div>
+    <div class="modal-actions">
+      <button class="btn" id="btnCopyPacket">复制摘要</button>
+      <button class="btn" id="btnDownloadPacket">下载 .txt</button>
+      <button class="btn" id="btnReviewPacket">标记已复核</button>
+      <button class="btn gold" data-close="modalPacket">返回工作台</button>
+    </div>
+  </div>
+</div>
+
+<!-- v0.3 上级复核收件箱 -->
+<div class="modal" id="modalInbox" hidden>
+  <div class="modal-box wide" role="dialog" aria-modal="true" aria-label="上级复核收件箱">
+    <button class="modal-close" data-close="modalInbox" aria-label="关闭">×</button>
+    <span class="eyebrow">REVIEW INBOX · 本机演示</span>
+    <h2>上级复核收件箱</h2>
+    <div class="sub">医生在“回原图”工作台生成的复核包保存在本机；上级（演示角色）可查看、标记已复核。对应“基层检查、上级诊断”的交接；<b>不联网、不上传、不是真实患者</b>。</div>
+    <div id="inboxList" class="inbox-list"></div>
+    <div class="micro" style="margin-top:8px">边界：本机演示数据/预计算输出；不接真实患者/HIS/PACS；非临床验证；非医疗器械。清空/重置可移除本机记录。</div>
+    <div class="modal-actions"><button class="btn" data-close="modalInbox">关闭</button></div>
+  </div>
+</div>
+
+<!-- v0.3 数据看板与审计 -->
+<div class="modal" id="modalDashboard" hidden>
+  <div class="modal-box extra-wide" role="dialog" aria-modal="true" aria-label="数据看板与审计日志">
+    <button class="modal-close" data-close="modalDashboard" aria-label="关闭">×</button>
+    <span class="eyebrow">ADOPTION METRICS &amp; AUDIT · 本机演示</span>
+    <h2>数据看板 &amp; 审计日志</h2>
+    <div class="sub">用可审计的记录回答“医生是否回原图、在哪类偏差上反馈、复核包有没有交出去”。本页全部来自<b>本机演示操作</b>，不是真实用户/临床数据。</div>
+    <div class="dash-grid" id="dashStats"></div>
+    <div class="dash-cols">
+      <div class="dash-panel"><h3>反馈类型分布（本机）</h3><div id="dashFb"></div></div>
+      <div class="dash-panel"><h3>最近操作日志（本机审计）</h3><div class="log-list" id="dashEvents"></div></div>
+    </div>
+    <div class="dash-actions">
+      <button class="btn gold" id="btnExportAudit">导出审计 JSON</button>
+      <button class="btn" id="btnExportMetrics">导出指标 CSV</button>
+      <button class="btn" id="btnResetDemo">重置全部演示数据</button>
+    </div>
+    <div class="dash-boundary">边界：v0.3 的收件箱/审计/指标仅为<b>浏览器本机演示</b>（localStorage），无后端/登录/权限/真实审计留存；不是生产级合规系统，不接真实患者数据，不用于临床。真实试点需另行做数据治理、权限与安全评估。</div>
+    <div class="modal-actions"><button class="btn" data-close="modalDashboard">关闭</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  'use strict';
+  const $ = (s, root=document) => root.querySelector(s);
+  const $$ = (s, root=document) => Array.from(root.querySelectorAll(s));
+  const VIEWS = {
+    white:{name:'白光原图', sub:'White Light · 参照', note:'原始图像 · 未叠加', el:'imgWhite'},
+    fluorescence:{name:'荧光原图', sub:'Fluorescence / ICG', note:'荧光模态 · 未叠加', el:'imgFluo'},
+    prediction:{name:'预测分割', sub:'Prediction · AI', note:'模型预测 · 不含原图', el:'imgPred'},
+    overlay:{name:'叠加显示', sub:'Overlay · AI + 原图', note:'模型标记叠加在原图上 · 可开关显隐', el:'overlayStack'}
+  };
+  const TYPE_LABEL = {miss:'漏标', false:'误标', covered:'遮挡'};
+  const DISP_LABEL = {adopt:'采纳', review:'需复核', reject:'退回'};
+  const STORAGE_KEY = 'huiyuanyuan_v02_state';
+  const fresh = () => ({view:'white', disp:null, feedback:[], returnCount:0, viewsSeen:['white'], markToggled:false, markOn:true, assistant:[], events:[], packets:[], packetSeq:0});
+  let state = fresh();
+  let pendingType = null;
+  let lastPacketText = '';
+
+  // load local state (only non-demo)
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const s = JSON.parse(raw);
+      if (s && typeof s === 'object') {
+        state = Object.assign(fresh(), s);
+        state.feedback = Array.isArray(state.feedback) ? state.feedback : [];
+        state.viewsSeen = Array.isArray(state.viewsSeen) ? state.viewsSeen : ['white'];
+        state.assistant = Array.isArray(state.assistant) ? state.assistant : [];
+        state.events = Array.isArray(state.events) ? state.events : [];
+        state.packets = Array.isArray(state.packets) ? state.packets : [];
+        state.packetSeq = Number(state.packetSeq) || 0;
+        state.returnCount = Number(state.returnCount) || 0;
+      }
+    }
+  } catch(e) {}
+
+  function save(){
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
+  }
+
+  const EVENT_LABEL = {view_switch:'切换视图', return_to_original:'回到原图', overlay_visibility:'叠加显隐', feedback:'偏差反馈', undo_feedback:'撤销反馈', disposition:'医生处置', packet_generated:'生成复核包', packet_reviewed:'复核完成', packet_reopened:'重新打开复核', clear_records:'清空记录', reset_demo:'重置演示', assistant_query:'助手提问', export_audit:'导出审计', export_metrics:'导出指标'};
+  function logEvent(type, detail){
+    state.events = state.events || [];
+    state.events.push({ts:Date.now(), type, detail: detail || '', view: state.view, disp: state.disp});
+    if(state.events.length > 300) state.events = state.events.slice(-300);
+  }
+  function fmtTime(ts){
+    const t = new Date(ts);
+    return String(t.getHours()).padStart(2,'0') + ':' + String(t.getMinutes()).padStart(2,'0') + ':' + String(t.getSeconds()).padStart(2,'0');
+  }
+
+  function toast(msg){
+    const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(t._tm); t._tm = setTimeout(()=>t.classList.remove('show'), 2200);
+  }
+
+  function render(){
+    const v = VIEWS[state.view];
+    const markOff = (state.view === 'overlay' && state.markOn === false);
+    $('#viewName').textContent = markOff ? '叠加显示 · 标记已关' : v.name;
+    $('#viewSub').textContent = markOff ? '仅白光原图 · 未遮挡' : v.sub;
+    $('#stageNote').textContent = markOff ? '模型标记已隐藏 · 仅显示白光原图' : ('模型：DualUNet 双分支 · ' + v.note);
+    $$('.view-tab').forEach(b=>{
+      const on = b.dataset.view === state.view;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    // layers
+    ['imgWhite','imgFluo','imgPred'].forEach(id=>$('#'+id).classList.remove('show'));
+    $('#overlayStack').classList.remove('show');
+    if(state.view === 'overlay' && !markOff){ $('#overlayStack').classList.add('show'); }
+    else if(markOff){ $('#imgWhite').classList.add('show'); }
+    else { $('#'+VIEWS[state.view].el).classList.add('show'); }
+    // AI marker visibility toggle (overlay view only)
+    $('#markToggle').checked = state.markOn !== false;
+    $('#markWrap').classList.toggle('off', state.view !== 'overlay');
+    // disposition
+    $$('.disp').forEach(b=>b.classList.toggle('active', b.dataset.disp === state.disp));
+    $('#reviewStatusTag').textContent = state.disp ? DISP_LABEL[state.disp] : '未提交';
+    // counts
+    $('#returnCount').textContent = state.returnCount;
+    $('#fbCount').textContent = state.feedback.length;
+    // fb type buttons
+    $$('.fb-btn').forEach(b=>b.classList.toggle('active', b.dataset.type === pendingType));
+    $('#imageWrap').classList.toggle('selecting', !!pendingType && state.view !== 'prediction');
+    // pins
+    renderPins();
+    // feedback list
+    renderFbList();
+    // inbox pending count (v0.3)
+    const pendingCount = (state.packets || []).filter(p=>p.status === 'pending').length;
+    const ib = $('#inboxCount');
+    if(ib){ ib.textContent = pendingCount; ib.classList.toggle('zero', pendingCount === 0); }
+    save();
+  }
+
+  function renderPins(){
+    const box = $('#pins'); box.innerHTML = '';
+    state.feedback.forEach((f, idx)=>{
+      const pin = document.createElement('div');
+      pin.className = 'pin ' + f.type;
+      pin.style.left = f.x + '%'; pin.style.top = f.y + '%';
+      pin.innerHTML = '<div class="head">' + TYPE_LABEL[f.type] + ' ' + (idx+1) + '</div><div class="stem"></div><div class="ring"></div>';
+      box.appendChild(pin);
+    });
+  }
+
+  function renderFbList(){
+    const list = $('#fbList');
+    if(!state.feedback.length){
+      list.innerHTML = '<div class="empty">还没有反馈标记。点“漏标 / 误标 / 遮挡”，再点图上位置。</div>';
+      return;
+    }
+    list.innerHTML = state.feedback.map((f,i)=>{
+      const t = new Date(f.time);
+      const hh = String(t.getHours()).padStart(2,'0') + ':' + String(t.getMinutes()).padStart(2,'0');
+      return '<div class="fb-item '+f.type+'"><span class="tag">'+TYPE_LABEL[f.type]+'</span><span>'+VIEWS[f.view].name+'</span><span class="meta">'+hh+' · '+Math.round(f.x)+'%, '+Math.round(f.y)+'%</span></div>';
+    }).join('');
+    list.scrollTop = list.scrollHeight;
+  }
+
+  function setView(v, fromBack){
+    if(!VIEWS[v]) return;
+    state.view = v;
+    if(!state.viewsSeen.includes(v)) state.viewsSeen.push(v);
+    if(fromBack){ state.returnCount += 1; }
+    logEvent(fromBack ? 'return_to_original' : 'view_switch', fromBack ? ('回到白光原图（累计 '+state.returnCount+' 次）') : ('切换到 '+VIEWS[v].name));
+    pendingType = null;
+    render();
+    if(fromBack){ toast('已回到白光原图：' + (state.returnCount) + ' 次回原图已记录'); }
+  }
+
+  // view tabs
+  $$('.view-tab').forEach(b=> b.addEventListener('click',()=>setView(b.dataset.view, false)));
+  $('#btnBackOriginal').addEventListener('click',()=>setView('white', true));
+
+  // AI overlay marker visibility toggle
+  $('#markToggle').addEventListener('change',(e)=>{
+    state.markOn = e.target.checked;
+    state.markToggled = true;
+    logEvent('overlay_visibility', state.markOn ? '显示叠加标记' : '隐藏叠加标记（仅显示白光原图）');
+    render();
+    toast(state.markOn ? '已显示叠加标记' : '已关闭叠加标记：只显示白光原图，不遮挡');
+  });
+
+  // disposition
+  $$('.disp').forEach(b=> b.addEventListener('click',()=>{
+    state.disp = (state.disp === b.dataset.disp) ? null : b.dataset.disp;
+    logEvent('disposition', state.disp ? ('医生处置：'+DISP_LABEL[state.disp]) : '取消处置');
+    render();
+    if(state.disp) toast('已标记处置：' + DISP_LABEL[state.disp] + '（本机演示记录）');
+  }));
+
+  // feedback type select
+  $$('.fb-btn').forEach(b=> b.addEventListener('click',()=>{
+    if(state.view === 'prediction'){
+      toast('预测视图不含原图，请切回原图/叠加/荧光后再标位置');
+      return;
+    }
+    pendingType = (pendingType === b.dataset.type) ? null : b.dataset.type;
+    render();
+    if(pendingType) toast('已选「' + TYPE_LABEL[pendingType] + '」——现在点击影像上的位置');
+  }));
+
+  // click on image to add feedback
+  $('#imageWrap').addEventListener('click',(e)=>{
+    if(!pendingType) return;
+    if(state.view === 'prediction') return;
+    const r = e.currentTarget.getBoundingClientRect();
+    const x = Math.max(3, Math.min(97, ((e.clientX - r.left) / r.width) * 100));
+    const y = Math.max(3, Math.min(97, ((e.clientY - r.top) / r.height) * 100));
+    state.feedback.push({type:pendingType, x:+x.toFixed(1), y:+y.toFixed(1), view:state.view, time:Date.now()});
+    logEvent('feedback', TYPE_LABEL[pendingType] + ' @ ' + x.toFixed(0) + '%, ' + y.toFixed(0) + '% · ' + VIEWS[state.view].name);
+    pendingType = null;
+    render();
+    toast('已记录反馈 · 本地保存');
+  });
+
+  // undo / clear
+  $('#btnUndo').addEventListener('click',()=>{
+    if(!state.feedback.length){ toast('没有可撤销的反馈'); return; }
+    state.feedback.pop(); logEvent('undo_feedback', '撤销上一条反馈'); render(); toast('已撤销上一条反馈');
+  });
+  $('#btnClear').addEventListener('click',()=>{
+    if(!confirm('清空本机浏览器中的反馈/处置/回原图记录？收件箱/审计保留（可在数据看板“重置全部演示数据”）。')) return;
+    const seen = state.viewsSeen;
+    const events = state.events || []; const packets = state.packets || []; const seq = state.packetSeq || 0;
+    state = fresh(); state.viewsSeen = seen; state.events = events; state.packets = packets; state.packetSeq = seq;
+    logEvent('clear_records', '清空反馈/处置/回原图；收件箱/审计保留');
+    pendingType = null; render();
+    $('#chat').innerHTML = '<div class="bot">我先看原图，再看预测和叠加。需要时，我可以帮你回到原图、记录问题、生成上级复核包。</div>';
+    toast('已清空本机记录');
+  });
+
+  // assistant
+  const answers = {
+    uncertain: '这例炎症 Dice 0.871，低于正常骨 0.979；叠加时请重点核对红蓝交界与下颌骨边缘。演示数据，仅作复核提示。',
+    why: '原图是参照。叠加层可能遮住边界，所以“回到原图”必须是一步操作：按 R 或点金色按钮，立即只显示白光原图。',
+    next: '先选处置（采纳/需复核/退回）；有漏标、误标或遮挡就选类型后在图上落点；然后点“生成上级复核包”，把记录交给上级医生。',
+    agent: 'v0.3 已把“查看→回退→反馈→复核→收件箱/审计/指标”做成本机可演示闭环：收件箱可标记已复核，看板可导出审计JSON/指标CSV。仍为浏览器本机存储，无后端/登录/真实审计留存；非临床；先做对工作流，再谈智能体。'
+  };
+  function ask(q, label){
+    const chat = $('#chat');
+    const u = document.createElement('div'); u.className='user'; u.textContent = label; chat.appendChild(u);
+    const b = document.createElement('div'); b.className='bot'; b.textContent = answers[q] || answers.next; chat.appendChild(b);
+    logEvent('assistant_query', label);
+    save();
+    chat.scrollTop = chat.scrollHeight;
+  }
+  $('#quick').addEventListener('click',(e)=>{
+    const b = e.target.closest('button[data-q]'); if(!b) return;
+    ask(b.dataset.q, b.textContent);
+  });
+
+  // modals
+  function openModal(id){ $('#'+id).hidden = false; document.body.style.overflow='hidden'; }
+  function closeModal(id){ $('#'+id).hidden = true; document.body.style.overflow=''; }
+  $('#btnWhy').addEventListener('click',()=>openModal('modalWhy'));
+  $('#btnAccept').addEventListener('click',()=>{ renderAccept(); openModal('modalAccept'); });
+  document.addEventListener('click',(e)=>{
+    const c = e.target.closest('[data-close]'); if(c) closeModal(c.dataset.close);
+    if(e.target.classList && e.target.classList.contains('modal')) e.target.hidden = true, document.body.style.overflow='';
+  });
+  document.addEventListener('keydown',(e)=>{
+    if(e.key === 'Escape'){ ['modalWhy','modalAccept','modalPacket'].forEach(closeModal); pendingType=null; render(); return; }
+    if(['INPUT','TEXTAREA'].includes(document.activeElement && document.activeElement.tagName)) return;
+    if(e.key === '1') setView('white', false);
+    if(e.key === '2') setView('prediction', false);
+    if(e.key === '3') setView('overlay', false);
+    if(e.key === '4') setView('fluorescence', false);
+    if(e.key === 'r' || e.key === 'R') setView('white', true);
+  });
+
+  // acceptance
+  function renderAccept(){
+    const seen = state.viewsSeen || [];
+    const rows = [
+      {id:'R1', title:'一键回原图', desc:'任意视图下 1 次操作切到“仅白光原图”；标签同步显示“原图”。', ok: state.returnCount > 0, okText:'本次已操作', todoText:'点一下金色按钮试试'},
+      {id:'R2', title:'三视图切换', desc:'原图 / 预测 / 叠加可一键切换；当前视图有明确标签；不把预测写进原图。', ok: ['white','prediction','overlay'].every(v=>seen.includes(v)), okText:'三种视图都看过', todoText:'还差：'+['white','prediction','overlay'].filter(v=>!seen.includes(v)).map(v=>VIEWS[v].name).join('、')},
+      {id:'R3', title:'标记显隐', desc:'叠加标记可开关；关闭后只显示白光原图、不遮挡；预测不写进原图。', ok: state.markToggled, okText:'已关闭过一次叠加标记', todoText:'切到“叠加”，关掉“叠加标记显示”开关'},
+      {id:'R4', title:'偏差反馈', desc:'在图上标记漏标/误标/遮挡，写入本机记录，可撤销。', ok: state.feedback.length > 0, okText:'已有 '+state.feedback.length+' 条记录', todoText:'选类型后点图上位置'},
+      {id:'R5', title:'数据边界', desc:'仅演示数据、本机存储、不上传；显著标注“演示数据/仅仿真”。', status:'partial', desc2:'v0.3 收件箱/审计/指标也仅存 localStorage；无后端/登录/真实审计留存；无独立隐私审计'},
+      {id:'R6', title:'可用性', desc:'3–5 位医学生/临床同学测试：完成率≥80%、易用性≥4/5。', status:'todo', desc2:'尚未执行；v51测试包有记录表；当前没有真实用户结果'}
+    ];
+    $('#acceptList').innerHTML = rows.map(r=>{
+      let badge;
+      if(r.status === 'partial') badge = '<span class="status-badge part">部分 · 已做页面标注</span>';
+      else if(r.status === 'todo') badge = '<span class="status-badge todo">待执行 · 未测试</span>';
+      else badge = r.ok ? '<span class="status-badge done">✔ '+r.okText+'</span>' : '<span class="status-badge todo">待操作 · '+r.todoText+'</span>';
+      return '<div class="accept-row"><div class="accept-id">'+r.id+'</div><div class="accept-main"><div class="accept-title">'+r.title+'</div><div class="accept-desc">'+r.desc+(r.desc2?'<br>'+r.desc2:'')+'</div></div>'+badge+'</div>';
+    }).join('');
+  }
+
+  // packet
+  function packetData(){
+    const now = new Date();
+    const ts = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-' + String(now.getDate()).padStart(2,'0') + ' ' + String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+    const viewName = (state.view === 'overlay' && state.markOn === false) ? '叠加显示（标记隐藏）' : VIEWS[state.view].name;
+    return {ts, view:viewName, disp: state.disp ? DISP_LABEL[state.disp] : '未提交', returns:state.returnCount, fb:state.feedback.map((f,i)=>({i:i+1, type:TYPE_LABEL[f.type], view:VIEWS[f.view].name, x:Math.round(f.x), y:Math.round(f.y)})), metrics:'平均 Dice 0.925；正常骨 0.979；炎症 0.871（演示数据）', model:'DualUNet 双分支 · 内部实验笔记：同批仿真 0.9155 vs 0.9148 · Δ0.0007 · p=0.535 不显著（n/方法待核）'};
+  }
+  function packetHtmlFor(d){
+    const fb = d.fb.length ? d.fb.map(f=>'<div class="pp-fb">'+f.i+'. '+f.type+'（'+f.view+'） · 落点 '+f.x+'%, '+f.y+'%</div>').join('') : '<div class="pp-fb">暂无反馈标记。</div>';
+    const statusLine = d.id ? (' · 复核单号 ' + d.id + ' · 状态 ' + (d.status === 'reviewed' ? '已复核' : '待复核')) : '';
+    return '<h3>上级复核包｜病例 000（演示数据）</h3><div class="pp-sub">回原图 · 影像AI采纳工作台 v0.3 · 生成时间 '+d.ts+statusLine+'</div>'+
+      '<table><tr><td>病例</td><td>颌骨骨髓炎 · 双模态（白光 + 荧光 ICG）｜样本 000</td></tr>'+
+      '<tr><td>当前视图</td><td>'+d.view+'</td></tr>'+
+      '<tr><td>我的处置</td><td><b>'+d.disp+'</b>（本次回原图 '+d.returns+' 次）</td></tr>'+
+      '<tr><td>模型摘要</td><td>'+d.model+'<br>'+d.metrics+'</td></tr>'+
+      '<tr><td>反馈标记</td><td>'+fb+'</td></tr>'+
+      '<tr><td>建议下一步</td><td>上级医生复核标记位置；若为“需复核”，优先看炎症边界与下颌骨边缘。</td></tr></table>'+
+      '<div class="pp-boundary">边界：本页为交互原型生成的演示摘要（演示数据/预计算输出/非真实患者），不构成诊断或临床验证；未接入 HIS/PACS，未上传任何数据。基层检查、上级诊断的正式流程需按医院制度与合规要求执行。</div>';
+  }
+  function packetHtml(){ return packetHtmlFor(packetData()); }
+  let currentPacketId = null;
+  function renderPacket(d){
+    currentPacketId = d.id || null;
+    $('#packetPaper').innerHTML = packetHtmlFor(d);
+    lastPacketText = $('#packetPaper').innerText;
+    const rb = $('#btnReviewPacket');
+    if(rb){ rb.textContent = (d.id && d.status === 'reviewed') ? '重新打开复核' : '标记已复核'; rb.style.display = d.id ? '' : 'none'; }
+  }
+  function newPacket(){
+    const d = packetData();
+    state.packetSeq = (state.packetSeq || 0) + 1;
+    const p = Object.assign({}, d, {id:'PKT-' + String(state.packetSeq).padStart(3,'0'), status:'pending', createdAt:Date.now(), reviewedAt:null});
+    state.packets = state.packets || [];
+    state.packets.push(p);
+    logEvent('packet_generated', p.id + ' · ' + p.disp + ' · 反馈 ' + p.fb.length + ' 条');
+    save();
+    return p;
+  }
+  $('#btnPacket').addEventListener('click',()=>{
+    if(!state.disp && !state.feedback.length){
+      toast('先选择处置（采纳 / 需复核 / 退回），或添加 1 条反馈，再生成复核包');
+      return;
+    }
+    const p = newPacket();
+    renderPacket(p);
+    openModal('modalPacket');
+    toast('已生成 ' + p.id + ' · 进入上级复核收件箱');
+  });
+  $('#btnCopyPacket').addEventListener('click', async ()=>{
+    if(!lastPacketText) lastPacketText = $('#packetPaper').innerText;
+    try { await navigator.clipboard.writeText(lastPacketText); toast('复核摘要已复制（本机）'); }
+    catch(e){ toast('浏览器未允许自动复制，请手动选择文本复制'); }
+  });
+  $('#btnDownloadPacket').addEventListener('click',()=>{
+    const txt = lastPacketText || $('#packetPaper').innerText;
+    const blob = new Blob([txt], {type:'text/plain;charset=utf-8'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = '回原图_上级复核包_演示数据.txt'; a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href), 3000);
+    toast('已下载演示复核包（.txt）');
+  });
+
+  // ===== v0.3 local ops: inbox, audit, metrics =====
+  function esc(s){ return String(s || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+  function findPacket(id){ return (state.packets || []).find(p => p.id === id); }
+  function downloadBlob(filename, text, mime){
+    const blob = new Blob([text], {type:mime || 'text/plain;charset=utf-8'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href), 3000);
+  }
+  function renderInbox(){
+    const list = $('#inboxList');
+    const pk = (state.packets || []).slice().reverse();
+    if(!pk.length){
+      list.innerHTML = '<div class="inbox-empty">还没有复核包。回到工作台 → 选处置/加反馈 → “生成上级复核包”；这里会出现待复核单。<br>（本机演示；不联网；不是真实患者。）</div>';
+      return;
+    }
+    list.innerHTML = pk.map(p=>{
+      const reviewed = p.status === 'reviewed';
+      return '<div class="inbox-item" data-pid="'+p.id+'"><div class="in-main"><div><span class="in-id">'+esc(p.id)+'</span> <span class="'+(reviewed?'badge-done':'badge-pending')+'">'+(reviewed?'已复核':'待复核')+'</span></div>'+
+        '<div class="in-meta">'+esc(p.ts)+' · '+esc(p.disp)+' · 回原图 '+p.returns+' 次 · 反馈 '+p.fb.length+' 条'+(reviewed && p.reviewedAt ? ' · 复核于 '+fmtTime(p.reviewedAt) : '')+'</div></div>'+
+        '<div class="in-actions"><button class="mini-btn" data-open-pid="'+esc(p.id)+'">查看复核包</button><button class="mini-btn gold" data-review-pid="'+esc(p.id)+'">'+(reviewed?'重新打开':'标记已复核')+'</button></div></div>';
+    }).join('');
+  }
+  function toggleReview(p){
+    if(p.status === 'reviewed'){
+      p.status = 'pending'; p.reviewedAt = null;
+      logEvent('packet_reopened', p.id + ' 重新打开复核');
+      toast(p.id + ' 已重新打开（待复核）');
+    } else {
+      p.status = 'reviewed'; p.reviewedAt = Date.now();
+      logEvent('packet_reviewed', p.id + ' 标记已复核');
+      toast(p.id + ' 已标记为已复核（本机演示）');
+    }
+    save();
+    if(currentPacketId === p.id) renderPacket(p);
+    render();
+  }
+  $('#inboxList').addEventListener('click',(e)=>{
+    const b = e.target.closest('[data-open-pid],[data-review-pid]'); if(!b) return;
+    const openId = b.dataset.openPid, reviewId = b.dataset.reviewPid;
+    const p = findPacket(openId || reviewId); if(!p) return;
+    if(openId){ renderPacket(p); openModal('modalPacket'); return; }
+    toggleReview(p);
+    renderInbox();
+  });
+  $('#btnReviewPacket').addEventListener('click',()=>{
+    const p = findPacket(currentPacketId);
+    if(!p){ toast('请先生成或从收件箱打开一个复核包'); return; }
+    toggleReview(p);
+  });
+  $('#btnInbox').addEventListener('click',()=>{ renderInbox(); openModal('modalInbox'); });
+
+  function computeMetrics(){
+    const fb = state.feedback || [];
+    const by = {miss:0, false:0, covered:0};
+    fb.forEach(f=>{ if(by[f.type] !== undefined) by[f.type] += 1; });
+    const pk = state.packets || [];
+    return {returns: state.returnCount || 0, feedback: fb.length, miss: by.miss, false: by.false, covered: by.covered,
+      disp: state.disp ? DISP_LABEL[state.disp] : '未提交', packets: pk.length,
+      pending: pk.filter(p=>p.status === 'pending').length, reviewed: pk.filter(p=>p.status === 'reviewed').length,
+      views: (state.viewsSeen || []).length, events: (state.events || []).length};
+  }
+  function renderDashboard(){
+    const m = computeMetrics();
+    const cards = [
+      ['回原图次数', m.returns, 'R1 核心采纳行为（本机）'],
+      ['反馈标记', m.feedback, '漏标 '+m.miss+' · 误标 '+m.false+' · 遮挡 '+m.covered],
+      ['复核包', m.packets, '待复核 '+m.pending+' · 已复核 '+m.reviewed],
+      ['当前处置', m.disp, '最近一次医生处置'],
+      ['已查看视图', m.views + ' / 4', '白光/预测/叠加/荧光'],
+      ['审计事件', m.events, '本机日志（最多300条）']
+    ];
+    $('#dashStats').innerHTML = cards.map(a=>'<div class="dash-stat"><b>'+esc(a[1])+'</b><span>'+a[0]+' · '+a[2]+'</span></div>').join('');
+    const max = Math.max(1, m.miss, m.false, m.covered);
+    $('#dashFb').innerHTML = [['漏标',m.miss,''],['误标',m.false,'blue'],['遮挡',m.covered,'red']].map(a=>'<div class="bar-row"><span class="bar-lab">'+a[0]+'</span><div class="bar-track"><div class="bar-fill '+a[2]+'" style="width:'+Math.round(a[1]/max*100)+'%"></div></div><span class="bar-num">'+a[1]+'</span></div>').join('') + '<div class="micro" style="margin-top:8px">条数 = 本机记录；不是用户测试/临床数据。</div>';
+    const ev = (state.events || []).slice(-30).reverse();
+    $('#dashEvents').innerHTML = ev.length ? ev.map(x=>'<div class="log-row"><time>'+fmtTime(x.ts)+'</time><span class="log-type">'+esc(EVENT_LABEL[x.type] || x.type)+'</span><span>'+esc(x.detail)+'</span></div>').join('') : '<div class="log-empty">还没有操作日志。试着：叠加 → 回到原图 → 标漏标 → 需复核 → 生成复核包。</div>';
+  }
+  $('#btnDashboard').addEventListener('click',()=>{ renderDashboard(); openModal('modalDashboard'); });
+  $('#btnExportAudit').addEventListener('click',()=>{
+    logEvent('export_audit', '导出审计 JSON');
+    const payload = {schema:'huiyuanyuan-v0.3-audit/1', exportedAt:new Date().toISOString(),
+      boundary:'本机演示数据（localStorage）；非真实患者；非临床；无后端/真实审计留存',
+      metrics: computeMetrics(), state:{view:state.view, disp:state.disp, returnCount:state.returnCount, feedback:state.feedback, packets:state.packets, events:state.events, viewsSeen:state.viewsSeen, packetSeq:state.packetSeq}};
+    save(); downloadBlob('回原图_v0.3_审计日志_演示数据.json', JSON.stringify(payload, null, 2), 'application/json');
+    renderDashboard(); toast('已导出审计 JSON（本机）');
+  });
+  $('#btnExportMetrics').addEventListener('click',()=>{
+    logEvent('export_metrics', '导出指标 CSV');
+    const m = computeMetrics();
+    const rows = [['metric','value'],['exported_at', new Date().toISOString()],['boundary','本机演示数据/非临床/非真实患者'],
+      ['return_to_original_count', m.returns],['feedback_total', m.feedback],['feedback_miss', m.miss],['feedback_false', m.false],['feedback_covered', m.covered],
+      ['disposition', m.disp],['packets_total', m.packets],['packets_pending', m.pending],['packets_reviewed', m.reviewed],['views_seen', m.views],['audit_events', m.events]];
+    const csv = '\uFEFF' + rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+    save(); downloadBlob('回原图_v0.3_指标_演示数据.csv', csv, 'text/csv;charset=utf-8');
+    renderDashboard(); toast('已导出指标 CSV（本机）');
+  });
+  $('#btnResetDemo').addEventListener('click',()=>{
+    if(!confirm('重置全部本机演示数据：反馈/处置/回原图/复核收件箱/审计日志？')) return;
+    state = fresh(); pendingType = null; currentPacketId = null; save(); render();
+    $('#chat').innerHTML = '<div class="bot">已重置。点“叠加 → 回到原图 → 标漏标 → 需复核 → 生成复核包”，可生成一条新的演示记录。</div>';
+    renderDashboard(); toast('已重置全部演示数据（本机）');
+  });
+
+  // Screenshot/demo query presets: do NOT imply real users; just help show states.
+  const params = new URLSearchParams(location.search);
+  const demo = params.get('demo');
+  if(demo === 'review' || demo === 'dashboard' || demo === 'inbox'){
+    state.view = 'overlay'; state.viewsSeen = ['white','prediction','overlay']; state.markToggled = true; state.markOn = true;
+    state.disp = 'review'; state.returnCount = 1;
+    state.feedback = [
+      {type:'miss', x:39, y:60, view:'overlay', time:Date.now()-60000},
+      {type:'false', x:63, y:43, view:'overlay', time:Date.now()-30000}
+    ];
+  } else if(demo === 'packet'){
+    state.view = 'overlay'; state.viewsSeen = ['white','prediction','overlay']; state.markToggled = true; state.markOn = true; state.disp = 'review'; state.returnCount = 1;
+    state.feedback = [{type:'miss', x:39, y:60, view:'overlay', time:Date.now()-60000}];
+  }
+  if(demo === 'dashboard' || demo === 'inbox'){
+    const base = packetData();
+    state.packetSeq = 2;
+    state.packets = [
+      Object.assign({}, base, {id:'PKT-001', status:'pending', createdAt:Date.now()-120000, reviewedAt:null}),
+      Object.assign({}, base, {id:'PKT-002', status:'reviewed', createdAt:Date.now()-360000, reviewedAt:Date.now()-240000, view:'叠加显示', disp:'采纳', returns:2, fb:[{i:1, type:'漏标', view:'叠加显示', x:39, y:60}]})
+    ];
+    state.events = [
+      {ts:Date.now()-360000, type:'view_switch', detail:'切换到 叠加显示', view:'overlay', disp:null},
+      {ts:Date.now()-350000, type:'return_to_original', detail:'回到白光原图（累计 1 次）', view:'white', disp:null},
+      {ts:Date.now()-340000, type:'feedback', detail:'漏标 @ 39%, 60% · 叠加显示', view:'overlay', disp:null},
+      {ts:Date.now()-330000, type:'disposition', detail:'医生处置：需复核', view:'overlay', disp:'review'},
+      {ts:Date.now()-320000, type:'packet_generated', detail:'PKT-001 · 需复核 · 反馈 2 条', view:'overlay', disp:'review'},
+      {ts:Date.now()-240000, type:'packet_reviewed', detail:'PKT-002 标记已复核', view:'overlay', disp:'adopt'}
+    ];
+    logEvent('view_switch', '演示数据载入（dashboard/inbox 截图预设）');
+  }
+  render();
+
+  // auto-open packet for screenshot preset
+  if(demo === 'packet'){
+    $('#packetPaper').innerHTML = packetHtml(); lastPacketText = $('#packetPaper').innerText; openModal('modalPacket');
+  }
+  if(demo === 'dashboard'){ renderDashboard(); openModal('modalDashboard'); }
+  if(demo === 'inbox'){ renderInbox(); openModal('modalInbox'); }
+  if(demo === 'accept'){ renderAccept(); openModal('modalAccept'); }
+  if(demo === 'why'){ openModal('modalWhy'); }
+})();
+</script>
+</body>
+</html>
+

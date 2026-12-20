@@ -1,0 +1,92 @@
+{
+  "title": "回原图 (Back-to-Original) — medical imaging AI adoption workbench",
+  "version": "0.3",
+  "stage": "prototype",
+  "evidence_status": "developer_self_test",
+  "self_test_coverage": "v0.2 manual Chrome self-test 2026-12-20: R1 return-to-original; R2 white/prediction/overlay views seen (fluorescence not individually logged); R3 overlay hidden/restored; R4 miss+false pins, needs-review, review packet open (covered/undo/clear not individually exercised). v0.3 automated Chrome-CDP E2E 2026-12-20: 29/29 checks PASS covering overlay/hide/back, miss feedback, needs-review, packet PKT-001, mark reviewed, inbox toggle/reopen/open, dashboard stats, audit events, export-audit event, reset, presets. Not covered: prediction/fluorescence switching, covered/undo/clear, actual clipboard/download file contents, other browsers. R5 partial. R6 not run. No clinician review.",
+  "data_boundary": "Demo/simulated data only; no real patient data; no HIS/PACS integration; feedback stays in browser localStorage.",
+  "not_clinical_validation": true,
+  "non_clinical_statement": "This is a local product-grade prototype (browser localStorage; demo data; precomputed output; no backend/auth/real audit retention); not a medical device; not clinically validated; R6 real-user testing not run.",
+  "requirements": [
+    {
+      "id": "R1",
+      "title": "One-click return to original",
+      "given": "The user is viewing the prediction, overlay or fluorescence view.",
+      "when": "The user clicks the gold Back to original button or presses R.",
+      "then": "Only the unmodified white-light original is displayed; the view label reads 白光原图; the return-to-original counter increments by one.",
+      "tags": ["rollback", "visibility"],
+      "status": "implemented_self_test",
+      "evidence": "demo/hui-yuan-tu/app/index.html; manual self-test in Chrome on 2026-12-20 (return count 0 -> 1)"
+    },
+    {
+      "id": "R2",
+      "title": "Four-view switching with explicit state label",
+      "given": "The user is on any view.",
+      "when": "The user clicks the Original / Prediction / Overlay / Fluorescence tab or presses 1-4.",
+      "then": "Only the selected view is displayed; the view label matches the selected view; prediction/overlay are never written into the original asset.",
+      "tags": ["visibility"],
+      "status": "implemented_self_test",
+      "evidence": "demo/hui-yuan-tu/app/index.html; manual self-test 2026-12-20 (views seen: white, prediction, overlay); fluorescence view implemented but not individually logged in the scripted self-test; see self_test_coverage"
+    },
+    {
+      "id": "R3",
+      "title": "AI overlay can be hidden without covering the original",
+      "given": "The user is viewing the overlay.",
+      "when": "The user turns off the Show AI overlay switch.",
+      "then": "Only the white-light original is shown; the label reads 叠加显示 · 标记已关 and the note says 模型标记已隐藏 · 仅显示白光原图; turning the switch on restores the overlay.",
+      "tags": ["visibility", "rollback"],
+      "status": "implemented_self_test",
+      "evidence": "demo/hui-yuan-tu/app/index.html; manual self-test 2026-12-20 (overlay hidden -> white shown; toggle restored); continuous opacity slider not implemented"
+    },
+    {
+      "id": "R4",
+      "title": "Miss / false / covered feedback, disposition and review packet",
+      "given": "The user is on an original or overlay view.",
+      "when": "The user selects miss, false or covered and clicks a point on the image, then chooses a disposition (adopt / needs review / reject) and generates the review packet.",
+      "then": "A numbered pin appears at the clicked point; a feedback row is added with type, view, time and x/y percent; undo/clear work; the review packet displays current view, disposition, return count, model summary, feedback list, next step and non-clinical boundary, with copy and download .txt available.",
+      "tags": ["feedback", "review", "visibility"],
+      "status": "implemented_self_test",
+      "evidence": "demo/hui-yuan-tu/app/index.html; manual self-test 2026-12-20 (2 rows: miss at 39%, 62%; false at 62%, 42%; disposition needs-review; packet opened ~429 chars; copy/download handlers present); covered feedback, undo and clear implemented but not individually exercised; localStorage only; see self_test_coverage"
+    },
+    {
+      "id": "R5",
+      "title": "Demo / non-clinical boundary is visible; no real patient data",
+      "given": "The user opens the demo or views a screenshot.",
+      "when": "They read the page labels and footer.",
+      "then": "Demo data, only simulation, not clinically validated and not a medical device labels are visible; no network request or upload occurs; feedback stays in localStorage.",
+      "tags": ["data-boundary", "visibility"],
+      "status": "partial",
+      "evidence": "page labels in demo; assets are demo data; no backend; localStorage; manual self-test; no independent privacy audit yet"
+    },
+    {
+      "id": "R6",
+      "title": "3-5 medical students / junior clinicians can complete the flow",
+      "given": "3-5 medical students or junior clinicians try the demo without help.",
+      "when": "They complete T1-T4 and answer T5.",
+      "then": "Completion >= 4/5 and mean ease >= 4.0 on a 1-5 scale [tentative target, not yet measured]; stuck points and top changes are recorded.",
+      "tags": ["usability"],
+      "status": "not_run",
+      "evidence": "not yet collected; test plan in examples/hui-yuan-tu/test-plan.md and blank U1-U5 record sheet in templates/test-record.csv; R6 not run"
+    },
+    {
+      "id": "R7",
+      "title": "Review inbox: pending -> reviewed -> reopened",
+      "given": "A review packet has been generated from the workbench.",
+      "when": "The user opens Review Inbox and clicks mark reviewed, then reopens the packet.",
+      "then": "The packet appears as PKT-001 with pending status; marking reviewed changes it to reviewed; reopening returns it to pending; the packet can be viewed from the inbox.",
+      "tags": ["review", "feedback"],
+      "status": "implemented_self_test",
+      "evidence": "v0.3 demo (demo/hui-yuan-tu/app/index.html); Chrome CDP E2E 2026-12-20 29/29 PASS (PKT-001 generated, reviewed, reopened, opened from inbox); browser localStorage only"
+    },
+    {
+      "id": "R8",
+      "title": "Audit log, metrics dashboard, JSON/CSV export, reset",
+      "given": "The user has performed at least one return-to-original, feedback or review action.",
+      "when": "The user opens the dashboard, exports, or resets demo data.",
+      "then": "The dashboard shows return count, feedback distribution, packet statuses and recent audit events; export-audit is logged and a JSON download is triggered; metrics CSV export is offered; reset clears return count, feedback, packets and events; all data stays in browser localStorage.",
+      "tags": ["visibility", "review", "data-boundary"],
+      "status": "implemented_self_test",
+      "evidence": "v0.3 demo; Chrome CDP E2E 2026-12-20 29/29 PASS (dashboard stats, audit events, export-audit event logged, reset counts); actual downloaded file contents not asserted by E2E; no backend/real audit retention"
+    }
+  ]
+}

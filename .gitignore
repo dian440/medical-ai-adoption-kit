@@ -1,0 +1,26 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# local data / secrets — never commit real patient data or keys
+.env
+*.env
+*.sqlite
+*.db
+patient_data/
+private/
+secrets/
+
+# build artifacts
+dist/
+build/
+*.log
