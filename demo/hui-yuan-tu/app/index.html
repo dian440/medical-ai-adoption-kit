@@ -912,7 +912,7 @@ kbd{font-family:Bahnschrift,Consolas,monospace;font-size:9.5px;border:1px solid 
       '<tr><td>我的处置</td><td><b>'+d.disp+'</b>（本次回原图 '+d.returns+' 次）</td></tr>'+
       '<tr><td>模型摘要</td><td>'+d.model+'<br>'+d.metrics+'</td></tr>'+
       '<tr><td>反馈标记</td><td>'+fb+'</td></tr>'+
-      '<tr><td>建议下一步</td><td>上级医生复核标记位置；若为“需复核”，优先看炎症边界与下颌骨边缘。</td></tr></table>'+
+      '<tr><td>建议下一步</td><td>'+(d.source === 'upload' ? '上级医生复核标记位置与上传图层；本页未运行模型，不提供病灶/炎症提示。' : '上级医生复核标记位置；若为“需复核”，优先看炎症边界与下颌骨边缘。')+'</td></tr></table>'+
       '<div class="pp-boundary">'+(d.boundaryNote || '边界：本页为交互原型生成的演示摘要（演示数据/预计算输出/非真实患者），不构成诊断或临床验证；未接入 HIS/PACS，未上传任何数据。')+'</div>';
   }
   function packetHtml(){ return packetHtmlFor(packetData()); }
