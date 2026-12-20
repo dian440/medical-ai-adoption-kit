@@ -1,9 +1,9 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>回原图 · 影像AI采纳工作台 v0.3</title>
+<title>回原图 · 影像AI采纳工作台 v0.4（本机图像上传）</title>
 <style>
 :root{
   --ink:#06101d;
@@ -274,6 +274,14 @@ kbd{font-family:Bahnschrift,Consolas,monospace;font-size:9.5px;border:1px solid 
 .dash-boundary{margin-top:10px;font-size:9.5px;color:var(--dim);line-height:1.65}
 .dash-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}
 .modal-box.extra-wide{max-width:980px;width:96vw}
+.upload-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 8px}
+.upload-grid label{display:flex;flex-direction:column;gap:5px;font-size:10px;color:var(--muted);border:1px solid var(--line);border-radius:9px;padding:8px 9px;background:rgba(4,14,24,.3)}
+.upload-grid label b{color:#dbe7f2;font-size:10.5px;font-weight:600}
+.upload-grid input[type=file]{font-size:9.5px;color:#a9bfd3;max-width:100%}
+.upload-consent{display:flex;gap:7px;align-items:flex-start;font-size:10.5px;line-height:1.6;color:#c6d5e5;margin:8px 0 4px;padding:8px 9px;border:1px solid rgba(216,178,110,.3);border-radius:8px;background:rgba(216,178,110,.06)}
+.upload-consent input{margin-top:3px}
+.upload-warn{font-size:9.5px;line-height:1.65;color:#d9b98e;margin:6px 0 0}
+.view-tab.unavail{opacity:.42}
 @media(max-width:760px){.dash-cols{grid-template-columns:1fr}.dash-grid{grid-template-columns:1fr 1fr}.modal-box.extra-wide{max-width:96vw}}
 .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);z-index:200;background:#f6e7c6;color:#102033;padding:10px 16px;border-radius:9px;font-size:12px;box-shadow:0 10px 30px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:.2s}
 .toast.show{opacity:1;transform:translate(-50%,0)}
@@ -288,16 +296,17 @@ kbd{font-family:Bahnschrift,Consolas,monospace;font-size:9.5px;border:1px solid 
       <div class="mark" aria-hidden="true">回</div>
       <div>
         <div class="brand-name">回原图 <small>HUI YUAN TU</small></div>
-        <div class="brand-sub">影像 AI 采纳工作台<span class="ver">产品级原型 v0.3</span></div>
+        <div class="brand-sub">影像 AI 采纳工作台<span class="ver">本机上传版 v0.4</span></div>
       </div>
     </div>
     <div class="top-meta">
-      <span class="pill demo"><i></i>病例 000 · 演示数据</span>
+      <span class="pill demo" id="sourcePill"><i></i>病例 000 · 演示数据</span>
       <span class="pill muted">仅仿真 · 非临床验证</span>
       <button class="btn ghost" id="btnWhy">为什么是现在</button>
       <button class="btn ghost" id="btnAccept">验收自测</button>
       <button class="btn ghost" id="btnInbox">复核收件箱 <span class="count-badge zero" id="inboxCount">0</span></button>
       <button class="btn ghost" id="btnDashboard">数据看板</button>
+      <button class="btn ghost" id="btnUpload">上传本机图像</button>
     </div>
   </header>
 
@@ -314,11 +323,11 @@ kbd{font-family:Bahnschrift,Consolas,monospace;font-size:9.5px;border:1px solid 
       <div class="card-head">
         <div>
           <span class="eyebrow">01 / 影像审阅</span>
-          <h1>颌骨骨髓炎 · 双模态影像</h1>
+          <h1 id="caseTitle">颌骨骨髓炎 · 双模态影像</h1>
         </div>
         <div class="head-right">
-          <span class="sample">样本 000</span>
-          <span class="casesub">白光 + 荧光（ICG）</span>
+          <span class="sample" id="sampleId">样本 000</span>
+          <span class="casesub" id="caseSub">白光 + 荧光（ICG）</span>
         </div>
       </div>
 
@@ -326,7 +335,7 @@ kbd{font-family:Bahnschrift,Consolas,monospace;font-size:9.5px;border:1px solid 
         <div class="stage-glow"></div>
         <div class="stage-top">
           <div class="view-label"><span class="dot"></span><span id="viewName">白光原图</span><span class="view-sub" id="viewSub">White Light · 参照</span></div>
-          <div class="stage-tags"><span class="stage-tag">AI 预计算输出</span><span class="stage-tag">演示数据</span></div>
+          <div class="stage-tags"><span class="stage-tag" id="tagSource">AI 预计算输出</span><span class="stage-tag" id="tagBoundary">演示数据</span></div>
         </div>
         <div class="image-wrap" id="imageWrap">
           <img class="layer show" id="imgWhite" src="assets/white_light.jpg" alt="白光原图（演示数据）">
@@ -339,7 +348,7 @@ kbd{font-family:Bahnschrift,Consolas,monospace;font-size:9.5px;border:1px solid 
         </div>
         <div class="stage-hint" id="stageHint">在影像上点击，添加所选反馈标记</div>
         <div class="stage-bottom">
-          <div class="legend"><span><i class="swatch bg"></i>背景</span><span><i class="swatch bone"></i>正常骨</span><span><i class="swatch infl"></i>炎症</span></div>
+          <div class="legend" id="legendBox"><span><i class="swatch bg"></i>背景</span><span><i class="swatch bone"></i>正常骨</span><span><i class="swatch infl"></i>炎症</span></div>
           <div class="stage-note" id="stageNote">模型：DualUNet 双分支 · 预计算演示输出</div>
         </div>
       </div>
@@ -364,18 +373,18 @@ kbd{font-family:Bahnschrift,Consolas,monospace;font-size:9.5px;border:1px solid 
     </section>
 
     <aside class="side">
-      <section class="card summary" aria-label="AI分析摘要">
-        <div class="card-head compact"><span class="eyebrow">02 / AI 分析摘要</span><span class="mini-tag">演示数据</span></div>
+      <section class="card summary" aria-label="AI分析摘要" id="aiSummary">
+        <div class="card-head compact"><span class="eyebrow">02 / AI 分析摘要</span><span class="mini-tag" id="aiTag">演示数据</span></div>
         <div class="model-row">
-          <span class="model-name">DualUNet 双分支</span>
-          <span class="model-note">同批仿真 0.9155 vs 0.9148 · Δ0.0007 · p=0.535 不显著</span>
+          <span class="model-name" id="modelName">DualUNet 双分支</span>
+          <span class="model-note" id="modelNote">同批仿真 0.9155 vs 0.9148 · Δ0.0007 · p=0.535 不显著</span>
         </div>
         <div class="metrics">
-          <div><span class="m-label">平均 Dice</span><span class="m-val">0.925</span></div>
-          <div><span class="m-label">正常骨</span><span class="m-val">0.979</span></div>
-          <div><span class="m-label">炎症</span><span class="m-val accent">0.871</span></div>
+          <div><span class="m-label">平均 Dice</span><span class="m-val" id="diceVal">0.925</span></div>
+          <div><span class="m-label">正常骨</span><span class="m-val" id="boneVal">0.979</span></div>
+          <div><span class="m-label">炎症</span><span class="m-val accent" id="inflVal">0.871</span></div>
         </div>
-        <div class="micro">预计算演示输出，不运行真实推理；模型不显著不换，不代表已验证。</div>
+        <div class="micro" id="aiMicro">预计算演示输出，不运行真实推理；模型不显著不换，不代表已验证。</div>
       </section>
 
       <section class="card review" aria-label="我的复核">
@@ -418,8 +427,8 @@ kbd{font-family:Bahnschrift,Consolas,monospace;font-size:9.5px;border:1px solid 
   </main>
 
   <footer class="foot">
-<span>回原图 · 影像 AI 采纳工作台 <b>v0.3</b>｜孙浴滇 · 备赛交互原型（本机演示）</span>
-    <span>演示数据 · 仅仿真 · 非真实患者 · 非临床验证 · 非医疗器械</span>
+<span>回原图 · 影像 AI 采纳工作台 <b>v0.4</b>｜孙浴滇 · 备赛交互原型（本机上传/演示）</span>
+<span id="footSource">演示数据 · 仅仿真 · 非真实患者 · 非临床验证 · 非医疗器械</span>
     <span>本地运行 · 反馈只存本机浏览器 · 不上传</span>
   </footer>
 </div>
@@ -526,6 +535,30 @@ kbd{font-family:Bahnschrift,Consolas,monospace;font-size:9.5px;border:1px solid 
   </div>
 </div>
 
+<!-- v0.4 本机图像上传 -->
+<div class="modal" id="modalUpload" hidden>
+  <div class="modal-box wide" role="dialog" aria-modal="true" aria-label="上传本机图像">
+    <button class="modal-close" data-close="modalUpload" aria-label="关闭">×</button>
+    <span class="eyebrow">LOCAL IMAGE UPLOAD · 本机演示</span>
+    <h2>上传自己的图像（本机，不上传服务器）</h2>
+    <div class="sub">支持 JPG/PNG/WebP（<b>暂不支持 DICOM</b>）；图片只在当前浏览器内存中显示，<b>不上传、不写入 localStorage、刷新即恢复演示图像</b>。请只使用<b>已获授权、已去标识</b>的图像；不要上传可识别患者信息。</div>
+    <div class="upload-grid">
+      <label><b>白光原图（必选）</b><input type="file" id="upWhite" accept="image/png,image/jpeg,image/webp"></label>
+      <label><b>荧光原图（可选）</b><input type="file" id="upFluo" accept="image/png,image/jpeg,image/webp"></label>
+      <label><b>预测分割（可选）</b><input type="file" id="upPred" accept="image/png,image/jpeg,image/webp"></label>
+      <label><b>叠加显示（可选）</b><input type="file" id="upOverlay" accept="image/png,image/jpeg,image/webp"></label>
+    </div>
+    <label class="upload-consent"><input type="checkbox" id="upConsent"> 我确认：我已获得这些图像的使用授权，已完成去标识；仅用于本机演示/评审；不包含可识别患者信息，不上传服务器。</label>
+    <div class="upload-warn">重要：本页面<b>不运行真实 AI 推理</b>。这里只是把你本机的“原图/预测/叠加/荧光”图层加载进来做阅片/采纳流程演示；预测与叠加图需你自行提供（来自你自己的模型或已授权输出）。未提供的视图会显示“未提供”，不会用演示图像冒充。图像刷新/关闭页面即消失，不保存。</div>
+    <div class="micro" id="upStatus" style="margin-top:7px">尚未选择文件。</div>
+    <div class="modal-actions">
+      <button class="btn gold" id="btnApplyUpload">加载到工作台（本机）</button>
+      <button class="btn" id="btnBackDemo">恢复演示图像</button>
+      <button class="btn" data-close="modalUpload">取消</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -542,10 +575,13 @@ kbd{font-family:Bahnschrift,Consolas,monospace;font-size:9.5px;border:1px solid 
   const TYPE_LABEL = {miss:'漏标', false:'误标', covered:'遮挡'};
   const DISP_LABEL = {adopt:'采纳', review:'需复核', reject:'退回'};
   const STORAGE_KEY = 'huiyuanyuan_v02_state';
-  const fresh = () => ({view:'white', disp:null, feedback:[], returnCount:0, viewsSeen:['white'], markToggled:false, markOn:true, assistant:[], events:[], packets:[], packetSeq:0});
+  const fresh = () => ({view:'white', disp:null, feedback:[], returnCount:0, viewsSeen:['white'], markToggled:false, markOn:true, assistant:[], events:[], packets:[], packetSeq:0, source:'demo', uploaded:{white:true, fluorescence:true, prediction:true, overlay:true}, uploadNames:{}});
   let state = fresh();
   let pendingType = null;
   let lastPacketText = '';
+  const DEMO_SRC = {white:'assets/white_light.jpg', fluorescence:'assets/fluorescence.jpg', prediction:'assets/prediction.jpg', overlay:'assets/overlay.jpg'};
+  const IMG_EL = {white:'imgWhite', fluorescence:'imgFluo', prediction:'imgPred', overlay:'imgOverlayTop'};
+  const uploadUrls = {white:null, fluorescence:null, prediction:null, overlay:null};
 
   // load local state (only non-demo)
   try {
@@ -561,6 +597,10 @@ kbd{font-family:Bahnschrift,Consolas,monospace;font-size:9.5px;border:1px solid 
         state.packets = Array.isArray(state.packets) ? state.packets : [];
         state.packetSeq = Number(state.packetSeq) || 0;
         state.returnCount = Number(state.returnCount) || 0;
+        // uploaded images are never persisted; on reload always return to demo images
+        state.source = 'demo';
+        state.uploaded = {white:true, fluorescence:true, prediction:true, overlay:true};
+        state.uploadNames = {};
       }
     }
   } catch(e) {}
@@ -569,7 +609,7 @@ kbd{font-family:Bahnschrift,Consolas,monospace;font-size:9.5px;border:1px solid 
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
   }
 
-  const EVENT_LABEL = {view_switch:'切换视图', return_to_original:'回到原图', overlay_visibility:'叠加显隐', feedback:'偏差反馈', undo_feedback:'撤销反馈', disposition:'医生处置', packet_generated:'生成复核包', packet_reviewed:'复核完成', packet_reopened:'重新打开复核', clear_records:'清空记录', reset_demo:'重置演示', assistant_query:'助手提问', export_audit:'导出审计', export_metrics:'导出指标'};
+  const EVENT_LABEL = {view_switch:'切换视图', return_to_original:'回到原图', overlay_visibility:'叠加显隐', feedback:'偏差反馈', undo_feedback:'撤销反馈', disposition:'医生处置', packet_generated:'生成复核包', packet_reviewed:'复核完成', packet_reopened:'重新打开复核', clear_records:'清空记录', reset_demo:'重置演示', assistant_query:'助手提问', export_audit:'导出审计', export_metrics:'导出指标', upload_local:'本机上传', restore_demo:'恢复演示'};
   function logEvent(type, detail){
     state.events = state.events || [];
     state.events.push({ts:Date.now(), type, detail: detail || '', view: state.view, disp: state.disp});
@@ -587,21 +627,78 @@ kbd{font-family:Bahnschrift,Consolas,monospace;font-size:9.5px;border:1px solid 
 
   function render(){
     const v = VIEWS[state.view];
+    const isUp = state.source === 'upload';
+    const missing = isUp && state.uploaded && state.uploaded[state.view] === false;
     const markOff = (state.view === 'overlay' && state.markOn === false);
-    $('#viewName').textContent = markOff ? '叠加显示 · 标记已关' : v.name;
-    $('#viewSub').textContent = markOff ? '仅白光原图 · 未遮挡' : v.sub;
-    $('#stageNote').textContent = markOff ? '模型标记已隐藏 · 仅显示白光原图' : ('模型：DualUNet 双分支 · ' + v.note);
+    const pill = $('#sourcePill');
+    if(pill){
+      pill.innerHTML = isUp ? '<i></i>本机上传图像 · 未上传服务器' : '<i></i>病例 000 · 演示数据';
+      pill.classList.toggle('demo', !isUp);
+    }
+    // Keep demo-specific disease/metrics labels out of upload mode.
+    const ct = $('#caseTitle'), sid = $('#sampleId'), sub = $('#caseSub'), ts = $('#tagSource'), tb = $('#tagBoundary');
+    const at = $('#aiTag'), mn = $('#modelName'), mnote = $('#modelNote'), dv = $('#diceVal'), bv = $('#boneVal'), iv = $('#inflVal'), am = $('#aiMicro'), lg = $('#legendBox');
+    if(isUp){
+      if(ct) ct.textContent = '本机上传图像 · 阅片与复核';
+      if(sid) sid.textContent = '本机';
+      if(sub) sub.textContent = '上传者提供 / 不上传服务器';
+      if(ts) ts.textContent = '本机上传';
+      if(tb) tb.textContent = '未运行推理';
+      if(at) at.textContent = '不适用';
+      if(mn) mn.textContent = '未运行真实模型';
+      if(mnote) mnote.textContent = '预测/叠加由上传者提供；本页不产生模型输出';
+      if(dv) dv.textContent = '—'; if(bv) bv.textContent = '—'; if(iv) iv.textContent = '—';
+      if(am) am.textContent = '本机上传模式：不运行真实推理；无 Dice/置信度输出；非临床、非医疗器械。';
+      if(lg) lg.style.display = 'none';
+      const fs = $('#footSource'); if(fs) fs.textContent = '本机上传图像（用户提供，授权/去标识由上传者确认）· 未上传服务器 · 未运行推理 · 非临床验证 · 非医疗器械';
+    } else {
+      if(ct) ct.textContent = '颌骨骨髓炎 · 双模态影像';
+      if(sid) sid.textContent = '样本 000';
+      if(sub) sub.textContent = '白光 + 荧光（ICG）';
+      if(ts) ts.textContent = 'AI 预计算输出';
+      if(tb) tb.textContent = '演示数据';
+      if(at) at.textContent = '演示数据';
+      if(mn) mn.textContent = 'DualUNet 双分支';
+      if(mnote) mnote.textContent = '同批仿真 0.9155 vs 0.9148 · Δ0.0007 · p=0.535 不显著';
+      if(dv) dv.textContent = '0.925'; if(bv) bv.textContent = '0.979'; if(iv) iv.textContent = '0.871';
+      if(am) am.textContent = '预计算演示输出，不运行真实推理；模型不显著不换，不代表已验证。';
+      if(lg) lg.style.display = '';
+      const fs = $('#footSource'); if(fs) fs.textContent = '演示数据 · 仅仿真 · 非真实患者 · 非临床验证 · 非医疗器械';
+    }
     $$('.view-tab').forEach(b=>{
       const on = b.dataset.view === state.view;
       b.classList.toggle('active', on);
       b.setAttribute('aria-selected', on ? 'true' : 'false');
+      const unavail = isUp && state.uploaded && state.uploaded[b.dataset.view] === false;
+      b.classList.toggle('unavail', !!unavail);
+      b.title = unavail ? '本机上传模式：未提供该视图' : '';
     });
-    // layers
-    ['imgWhite','imgFluo','imgPred'].forEach(id=>$('#'+id).classList.remove('show'));
-    $('#overlayStack').classList.remove('show');
-    if(state.view === 'overlay' && !markOff){ $('#overlayStack').classList.add('show'); }
-    else if(markOff){ $('#imgWhite').classList.add('show'); }
-    else { $('#'+VIEWS[state.view].el).classList.add('show'); }
+    if(missing){
+      $('#viewName').textContent = v.name + ' · 未提供';
+      $('#viewSub').textContent = '本机上传模式 · 未提供该视图';
+      $('#stageNote').textContent = '本机上传模式：未提供该视图，不用演示图像替代';
+      ['imgWhite','imgFluo','imgPred'].forEach(id=>$('#'+id).classList.remove('show'));
+      $('#overlayStack').classList.remove('show');
+    } else {
+      $('#viewName').textContent = markOff ? '叠加显示 · 标记已关' : v.name;
+      $('#viewSub').textContent = markOff ? '仅白光原图 · 未遮挡' : v.sub;
+      $('#stageNote').textContent = markOff
+        ? (isUp ? '本机上传 · 叠加标记已隐藏 · 仅显示本机原图' : '模型标记已隐藏 · 仅显示白光原图')
+        : (isUp ? '本机上传图像 · 未运行真实推理 · 不读取模型输出（除非你上传预测/叠加）' : ('模型：DualUNet 双分支 · ' + v.note));
+      // layers
+      ['imgWhite','imgFluo','imgPred'].forEach(id=>$('#'+id).classList.remove('show'));
+      $('#overlayStack').classList.remove('show');
+      if(state.view === 'overlay' && !markOff){ $('#overlayStack').classList.add('show'); }
+      else if(markOff){ $('#imgWhite').classList.add('show'); }
+      else { $('#'+VIEWS[state.view].el).classList.add('show'); }
+    }
+    if(isUp){
+      // ensure demo images never silently appear in upload mode
+      Object.keys(IMG_EL).forEach(k=>{
+        const el = $('#'+IMG_EL[k]);
+        if(el && uploadUrls[k]) el.src = uploadUrls[k];
+      });
+    }
     // AI marker visibility toggle (overlay view only)
     $('#markToggle').checked = state.markOn !== false;
     $('#markWrap').classList.toggle('off', state.view !== 'overlay');
@@ -652,6 +749,10 @@ kbd{font-family:Bahnschrift,Consolas,monospace;font-size:9.5px;border:1px solid 
 
   function setView(v, fromBack){
     if(!VIEWS[v]) return;
+    if(state.source === 'upload' && state.uploaded && state.uploaded[v] === false){
+      toast('本机上传模式：未提供「' + VIEWS[v].name + '」图像；请上传或切回原图');
+      return;
+    }
     state.view = v;
     if(!state.viewsSeen.includes(v)) state.viewsSeen.push(v);
     if(fromBack){ state.returnCount += 1; }
@@ -716,7 +817,9 @@ kbd{font-family:Bahnschrift,Consolas,monospace;font-size:9.5px;border:1px solid 
     if(!confirm('清空本机浏览器中的反馈/处置/回原图记录？收件箱/审计保留（可在数据看板“重置全部演示数据”）。')) return;
     const seen = state.viewsSeen;
     const events = state.events || []; const packets = state.packets || []; const seq = state.packetSeq || 0;
+    const prevSource = state.source, prevUploaded = state.uploaded, prevNames = state.uploadNames;
     state = fresh(); state.viewsSeen = seen; state.events = events; state.packets = packets; state.packetSeq = seq;
+    state.source = prevSource; state.uploaded = prevUploaded; state.uploadNames = prevNames;
     logEvent('clear_records', '清空反馈/处置/回原图；收件箱/审计保留');
     pendingType = null; render();
     $('#chat').innerHTML = '<div class="bot">我先看原图，再看预测和叠加。需要时，我可以帮你回到原图、记录问题、生成上级复核包。</div>';
@@ -733,7 +836,12 @@ kbd{font-family:Bahnschrift,Consolas,monospace;font-size:9.5px;border:1px solid 
   function ask(q, label){
     const chat = $('#chat');
     const u = document.createElement('div'); u.className='user'; u.textContent = label; chat.appendChild(u);
-    const b = document.createElement('div'); b.className='bot'; b.textContent = answers[q] || answers.next; chat.appendChild(b);
+    let reply = answers[q] || answers.next;
+    if(state.source === 'upload'){
+      if(q === 'uncertain') reply = '本机上传模式未运行真实模型，无法给出模型置信度/阈值；请自行核对你上传的预测/叠加图来源与边界，不要把演示提示当成对该图的判断。';
+      else reply = '[本机上传模式] ' + reply;
+    }
+    const b = document.createElement('div'); b.className='bot'; b.textContent = reply; chat.appendChild(b);
     logEvent('assistant_query', label);
     save();
     chat.scrollTop = chat.scrollHeight;
@@ -770,7 +878,7 @@ kbd{font-family:Bahnschrift,Consolas,monospace;font-size:9.5px;border:1px solid 
       {id:'R2', title:'三视图切换', desc:'原图 / 预测 / 叠加可一键切换；当前视图有明确标签；不把预测写进原图。', ok: ['white','prediction','overlay'].every(v=>seen.includes(v)), okText:'三种视图都看过', todoText:'还差：'+['white','prediction','overlay'].filter(v=>!seen.includes(v)).map(v=>VIEWS[v].name).join('、')},
       {id:'R3', title:'标记显隐', desc:'叠加标记可开关；关闭后只显示白光原图、不遮挡；预测不写进原图。', ok: state.markToggled, okText:'已关闭过一次叠加标记', todoText:'切到“叠加”，关掉“叠加标记显示”开关'},
       {id:'R4', title:'偏差反馈', desc:'在图上标记漏标/误标/遮挡，写入本机记录，可撤销。', ok: state.feedback.length > 0, okText:'已有 '+state.feedback.length+' 条记录', todoText:'选类型后点图上位置'},
-      {id:'R5', title:'数据边界', desc:'仅演示数据、本机存储、不上传；显著标注“演示数据/仅仿真”。', status:'partial', desc2:'v0.3 收件箱/审计/指标也仅存 localStorage；无后端/登录/真实审计留存；无独立隐私审计'},
+      {id:'R5', title:'数据边界', desc:'演示数据/本机上传图像均不上传服务器；显著标注来源与“非临床”。', status:'partial', desc2:'v0.4上传图像仅在浏览器内存、不写localStorage、刷新即恢复演示；v0.3收件箱/审计/指标仅存localStorage；无后端/登录/真实审计留存；无独立隐私审计'},
       {id:'R6', title:'可用性', desc:'3–5 位医学生/临床同学测试：完成率≥80%、易用性≥4/5。', status:'todo', desc2:'尚未执行；v51测试包有记录表；当前没有真实用户结果'}
     ];
     $('#acceptList').innerHTML = rows.map(r=>{
@@ -787,19 +895,25 @@ kbd{font-family:Bahnschrift,Consolas,monospace;font-size:9.5px;border:1px solid 
     const now = new Date();
     const ts = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-' + String(now.getDate()).padStart(2,'0') + ' ' + String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
     const viewName = (state.view === 'overlay' && state.markOn === false) ? '叠加显示（标记隐藏）' : VIEWS[state.view].name;
-    return {ts, view:viewName, disp: state.disp ? DISP_LABEL[state.disp] : '未提交', returns:state.returnCount, fb:state.feedback.map((f,i)=>({i:i+1, type:TYPE_LABEL[f.type], view:VIEWS[f.view].name, x:Math.round(f.x), y:Math.round(f.y)})), metrics:'平均 Dice 0.925；正常骨 0.979；炎症 0.871（演示数据）', model:'DualUNet 双分支 · 内部实验笔记：同批仿真 0.9155 vs 0.9148 · Δ0.0007 · p=0.535 不显著（n/方法待核）'};
+    const isUp = state.source === 'upload';
+    return {ts, view:viewName, disp: state.disp ? DISP_LABEL[state.disp] : '未提交', returns:state.returnCount, fb:state.feedback.map((f,i)=>({i:i+1, type:TYPE_LABEL[f.type], view:VIEWS[f.view].name, x:Math.round(f.x), y:Math.round(f.y)})), source:state.source,
+      caseTitle: isUp ? '上级复核包｜本机上传图像（去标识/授权由上传者确认）' : '上级复核包｜病例 000（演示数据）',
+      caseLabel: isUp ? '本机上传图像（用户提供；未上传服务器；授权/去标识由上传者确认）' : '颌骨骨髓炎 · 双模态（白光 + 荧光 ICG）｜样本 000',
+      metrics: isUp ? '不适用（未运行模型；无演示指标）' : '平均 Dice 0.925；正常骨 0.979；炎症 0.871（演示数据）',
+      model: isUp ? '未运行真实推理；预测/叠加为用户上传图层（非本系统模型输出）' : 'DualUNet 双分支 · 内部实验笔记：同批仿真 0.9155 vs 0.9148 · Δ0.0007 · p=0.535 不显著（n/方法待核）',
+      boundaryNote: isUp ? '边界：本页为本机上传图像的复核摘要（图像未上传服务器；未运行真实推理；非临床验证、非医疗器械）；不构成诊断/治疗建议；上传者确认已获授权并去标识。' : '边界：本页为交互原型生成的演示摘要（演示数据/预计算输出/非真实患者），不构成诊断或临床验证；未接入 HIS/PACS，未上传任何数据。基层检查、上级诊断的正式流程需按医院制度与合规要求执行。'};
   }
   function packetHtmlFor(d){
     const fb = d.fb.length ? d.fb.map(f=>'<div class="pp-fb">'+f.i+'. '+f.type+'（'+f.view+'） · 落点 '+f.x+'%, '+f.y+'%</div>').join('') : '<div class="pp-fb">暂无反馈标记。</div>';
     const statusLine = d.id ? (' · 复核单号 ' + d.id + ' · 状态 ' + (d.status === 'reviewed' ? '已复核' : '待复核')) : '';
-    return '<h3>上级复核包｜病例 000（演示数据）</h3><div class="pp-sub">回原图 · 影像AI采纳工作台 v0.3 · 生成时间 '+d.ts+statusLine+'</div>'+
-      '<table><tr><td>病例</td><td>颌骨骨髓炎 · 双模态（白光 + 荧光 ICG）｜样本 000</td></tr>'+
+    return '<h3>'+(d.caseTitle || '上级复核包｜病例 000（演示数据）')+'</h3><div class="pp-sub">回原图 · 影像AI采纳工作台 v0.4 · 生成时间 '+d.ts+statusLine+'</div>'+
+      '<table><tr><td>图像来源</td><td>'+(d.caseLabel || '颌骨骨髓炎 · 双模态（白光 + 荧光 ICG）｜样本 000')+'</td></tr>'+
       '<tr><td>当前视图</td><td>'+d.view+'</td></tr>'+
       '<tr><td>我的处置</td><td><b>'+d.disp+'</b>（本次回原图 '+d.returns+' 次）</td></tr>'+
       '<tr><td>模型摘要</td><td>'+d.model+'<br>'+d.metrics+'</td></tr>'+
       '<tr><td>反馈标记</td><td>'+fb+'</td></tr>'+
       '<tr><td>建议下一步</td><td>上级医生复核标记位置；若为“需复核”，优先看炎症边界与下颌骨边缘。</td></tr></table>'+
-      '<div class="pp-boundary">边界：本页为交互原型生成的演示摘要（演示数据/预计算输出/非真实患者），不构成诊断或临床验证；未接入 HIS/PACS，未上传任何数据。基层检查、上级诊断的正式流程需按医院制度与合规要求执行。</div>';
+      '<div class="pp-boundary">'+(d.boundaryNote || '边界：本页为交互原型生成的演示摘要（演示数据/预计算输出/非真实患者），不构成诊断或临床验证；未接入 HIS/PACS，未上传任何数据。')+'</div>';
   }
   function packetHtml(){ return packetHtmlFor(packetData()); }
   let currentPacketId = null;
@@ -941,9 +1055,68 @@ kbd{font-family:Bahnschrift,Consolas,monospace;font-size:9.5px;border:1px solid 
   });
   $('#btnResetDemo').addEventListener('click',()=>{
     if(!confirm('重置全部本机演示数据：反馈/处置/回原图/复核收件箱/审计日志？')) return;
+    restoreDemoImages();
     state = fresh(); pendingType = null; currentPacketId = null; save(); render();
     $('#chat').innerHTML = '<div class="bot">已重置。点“叠加 → 回到原图 → 标漏标 → 需复核 → 生成复核包”，可生成一条新的演示记录。</div>';
     renderDashboard(); toast('已重置全部演示数据（本机）');
+  });
+
+  // ===== v0.4 local image upload (never uploaded; memory only) =====
+  function restoreDemoImages(){
+    Object.keys(uploadUrls).forEach(k=>{
+      if(uploadUrls[k]){ try { URL.revokeObjectURL(uploadUrls[k]); } catch(e) {} uploadUrls[k] = null; }
+    });
+    Object.keys(IMG_EL).forEach(k=>{
+      const el = $('#' + IMG_EL[k]);
+      if(el) el.src = DEMO_SRC[k];
+    });
+  }
+  function updateUploadStatus(){
+    const st = $('#upStatus'); if(!st) return;
+    const names = [];
+    [['upWhite','白光原图'],['upFluo','荧光'],['upPred','预测'],['upOverlay','叠加']].forEach(([id,label])=>{
+      const f = $('#'+id).files[0];
+      names.push(label + '：' + (f ? f.name : '未选'));
+    });
+    st.textContent = names.join(' ｜ ');
+  }
+  function clearUploadInputs(){
+    ['upWhite','upFluo','upPred','upOverlay'].forEach(id=>{ const el = $('#'+id); if(el) el.value = ''; });
+    updateUploadStatus();
+  }
+  ['upWhite','upFluo','upPred','upOverlay'].forEach(id=>{
+    const el = $('#'+id); if(el) el.addEventListener('change', updateUploadStatus);
+  });
+  $('#btnUpload').addEventListener('click',()=>{
+    const st = $('#upStatus');
+    if(st) st.textContent = state.source === 'upload' ? ('当前：本机上传图像（' + Object.values(state.uploadNames || {}).join(' / ') + '）——重新选择可替换；刷新即恢复演示') : '当前：演示图像。选择文件后点“加载到工作台”。';
+    openModal('modalUpload');
+  });
+  $('#btnApplyUpload').addEventListener('click',()=>{
+    if(!$('#upConsent').checked){ toast('请先勾选“授权/去标识确认”，再加载本机图像'); return; }
+    const files = {white:$('#upWhite').files[0], fluorescence:$('#upFluo').files[0], prediction:$('#upPred').files[0], overlay:$('#upOverlay').files[0]};
+    if(!files.white){ toast('请先选择白光原图（必选）'); return; }
+    const newUrls = {}, names = {}, uploaded = {white:true, fluorescence:false, prediction:false, overlay:false};
+    Object.keys(files).forEach(k=>{
+      if(files[k]){ newUrls[k] = URL.createObjectURL(files[k]); names[k] = files[k].name; uploaded[k] = true; }
+    });
+    Object.keys(uploadUrls).forEach(k=>{ if(uploadUrls[k]){ try { URL.revokeObjectURL(uploadUrls[k]); } catch(e) {} uploadUrls[k] = null; } });
+    Object.keys(newUrls).forEach(k=>{ uploadUrls[k] = newUrls[k]; });
+    Object.keys(IMG_EL).forEach(k=>{ const el = $('#'+IMG_EL[k]); if(el) el.src = uploadUrls[k] || DEMO_SRC[k]; });
+    const events = state.events || [], packets = state.packets || [], seq = state.packetSeq || 0;
+    state = fresh(); state.events = events; state.packets = packets; state.packetSeq = seq;
+    state.source = 'upload'; state.uploaded = uploaded; state.uploadNames = names; state.view = 'white'; state.viewsSeen = ['white'];
+    logEvent('upload_local', '本机上传（未上传服务器）：' + Object.keys(names).map(k=>k+':'+names[k]).join(' / '));
+    clearUploadInputs(); save(); render(); closeModal('modalUpload');
+    toast('已加载本机图像（仅内存；不上传；刷新恢复演示）');
+  });
+  $('#btnBackDemo').addEventListener('click',()=>{
+    const events = state.events || [], packets = state.packets || [], seq = state.packetSeq || 0;
+    restoreDemoImages();
+    state = fresh(); state.events = events; state.packets = packets; state.packetSeq = seq;
+    logEvent('restore_demo', '恢复演示图像（本机上传图像已移除）');
+    pendingType = null; currentPacketId = null; clearUploadInputs(); save(); render(); closeModal('modalUpload');
+    toast('已恢复演示图像；上传图像已从本机页面移除');
   });
 
   // Screenshot/demo query presets: do NOT imply real users; just help show states.
@@ -987,8 +1160,8 @@ kbd{font-family:Bahnschrift,Consolas,monospace;font-size:9.5px;border:1px solid 
   if(demo === 'inbox'){ renderInbox(); openModal('modalInbox'); }
   if(demo === 'accept'){ renderAccept(); openModal('modalAccept'); }
   if(demo === 'why'){ openModal('modalWhy'); }
+  if(demo === 'upload'){ openModal('modalUpload'); }
 })();
 </script>
 </body>
 </html>
-

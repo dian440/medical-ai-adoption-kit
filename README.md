@@ -16,7 +16,7 @@
 
 ![Reference demo: back-to-original workbench](demo/hui-yuan-tu/screenshots/02_叠加复核_反馈.png)
 
-*Reference implementation: the **回原图 (Back-to-Original)** workbench, **v0.3 local product-grade prototype** — demo data, non-clinical; R1–R4 + R7–R8 implemented (developer + automated self-test; coverage is a subset — see “What was actually self-tested”); R5 partial; R6 real-user testing not run. Browser localStorage only; no backend/auth/real audit retention.*
+*Reference implementation: the **回原图 (Back-to-Original)** workbench, **v0.4 local upload prototype** — built-in images are **synthetic teaching illustrations** (not real patients); R1–R4 + R7–R9 implemented (developer + automated self-test; coverage is a subset — see “What was actually self-tested”); R5 partial; R6 real-user testing not run. Browser localStorage for audit/demo state; uploaded images stay in memory only and are never sent to a server; no backend/auth/real audit retention.*
 
 ![Demo state loop: original → overlay/review → review packet → acceptance self-test](docs/demo.gif)
 
@@ -54,7 +54,7 @@ It is **not** a clinical decision system, **not** a medical device, and **not** 
 | **[scripts/validate_acceptance.py](scripts/validate_acceptance.py)** | Zero-dependency validator for acceptance cards: checks Given/When/Then, rollback/feedback/review tags, evidence status, demo/non-clinical boundaries, and flags overclaim words. |
 | **[examples/hui-yuan-tu/](examples/hui-yuan-tu/)** | End-to-end worked example: clinical observation → adoption brief → R1–R8 acceptance → T1–T5 test plan → 30-day pilot. |
 | **[examples/model-not-switched/](examples/model-not-switched/)** | Evidence-boundary worked example from an internal experiment note: 0.9148 vs 0.9155, reported p=0.535 — not significant, so we did not switch models. Sample count, aggregation, test method and raw record are **not yet verified**. |
-| **[demo/hui-yuan-tu/](demo/hui-yuan-tu/)** | **v0.3 local product-grade prototype**: 4 views, one-click return-to-original, overlay marker toggle, miss/false/covered feedback, disposition, review packet, **review inbox, audit log, metrics dashboard, JSON/CSV export, reset**. Browser localStorage only; no backend/auth/real audit retention; demo data; no real patients. |
+| **[demo/hui-yuan-tu/](demo/hui-yuan-tu/)** | **v0.4 local upload prototype**: v0.3 workflow + **upload your own images** (white-light required; fluorescence/prediction/overlay optional; JPG/PNG/WebP; not DICOM). Uploads are shown from memory only (blob URLs): **not sent to a server, not written to localStorage, gone on reload**; upload mode hides demo disease/Dice labels and labels the packet as local upload / no real inference. Still: no real inference, no real patients, not clinical; see `docs/data-and-open-datasets.md`. |
 
 ## Quickstart (3 ways)
 
@@ -104,10 +104,18 @@ The idea: in radiology AI, a clinician needs to compare the model's overlay with
 
 What this kit gives you from that case:
 - [Adoption brief](examples/hui-yuan-tu/adoption-brief.md) — from "where is the result / does the overlay cover the original / how do I report a deviation?" to a product brief.
-- [Acceptance card](examples/hui-yuan-tu/acceptance.json) — R1–R8: R1–R4 + R7–R8 implemented (developer self-test; coverage is a subset — see below), R5 partial, **R6 not run**; demo data; non-clinical.
+- [Acceptance card](examples/hui-yuan-tu/acceptance.json) — R1–R9: R1–R4 + R7–R9 implemented (developer self-test; coverage is a subset — see below), R5 partial, **R6 not run**; demo data / local upload; non-clinical.
 - [Test plan](examples/hui-yuan-tu/test-plan.md) — T1–T5, U1–U5, no fabricated results.
 - [30-day pilot plan](examples/hui-yuan-tu/pilot-plan.md) — stages, metrics, stop conditions; **not started**.
-- [Working demo](demo/hui-yuan-tu/) — **v0.3 local product-grade prototype**: the v0.2 workflow plus review inbox (PKT-001, pending → reviewed), audit log, metrics dashboard, JSON/CSV export, reset. Browser localStorage only; **no backend/auth/real audit retention**; demo data; non-clinical.
+- [Working demo](demo/hui-yuan-tu/) — **v0.4 local upload prototype**: v0.3 workflow + review inbox, audit log, metrics dashboard, JSON/CSV export, reset + **local image upload** (memory only; no real inference). Browser localStorage for audit/demo state; **no backend/auth/real audit retention**; built-in demo data; non-clinical.
+
+### Why the built-in images look synthetic — and what real-data paths exist
+
+The built-in images are **synthetic teaching illustrations** drawn for the workflow prototype (simplified jaw/teeth, painted overlay, blurred “fluorescence”), not real CT/CBCT/ICG. They are labelled demo data, but visually they still look like a student mock-up — a fair criticism. The demo also **does not run real AI inference**; 0.925/0.979/0.871 are demo numbers, not outputs on those images.
+
+Real images are possible, but three distinct paths must not be mixed: (1) **open-licensed datasets** (mostly not jaw osteomyelitis; CC BY-NC-SA / registration / DUA apply); (2) **local user-uploaded images** — added in v0.4 for display/review only, never uploaded to a server; (3) **hospital-partner data with ethics, de-identification and annotations** — required to train a real target model. Our search found **no directly downloadable open paired white-light+ICG jaw-osteomyelitis dataset**; a 2026 400-case study says images are only available on reasonable request and its Zenodo release contains code only. See **[docs/data-and-open-datasets.md](docs/data-and-open-datasets.md)** and `docs/open-dataset-list.csv` for the dataset map (ToothFairy3, DENTEX, AbscessHeNe, STIR, TCIA, ORN, etc.), licenses, and the training roadmap.
+
+**v0.4 local upload**: open the demo → **上传本机图像** → select white-light original (+ optional fluorescence/prediction/overlay) → tick authorization/de-identification confirmation → load. **No real inference is run**; prediction/overlay layers must be supplied by you. Uploads are blob URLs in memory only, never sent to a server, never written to localStorage; missing optional views are disabled; **restore demo / reload** returns to demo images. Not a DICOM viewer; not for diagnosis.
 
 Also see [model-not-switched](examples/model-not-switched/evidence-boundary.md): an **internal experiment note** reports same-batch simulation, UNet 0.9148 vs DualUNet 0.9155, paired test p=0.535 (not significant) → do not switch models; look for the largest disagreement cases first. **n, aggregation, test method and raw record are not yet verified**; it is an evidence-boundary worked example, not a verified clinical outcome.
 
@@ -116,13 +124,14 @@ Also see [model-not-switched](examples/model-not-switched/evidence-boundary.md):
 **v0.2 manual self-test**: overlay → return to original (counter 0→1); overlay hide/restore; miss and false pins; needs-review; review packet open. Covered feedback, undo, clear and fluorescence view were implemented but not individually logged in that manual run.
 
 **v0.3 automated E2E** (Chrome headless + CDP, Windows, 29/29 checks PASS; log in `examples/output-sample/e2e-v03-29of29.txt`): initial state, v0.3 label, overlay toggle/hide, return-to-original count, one **miss** feedback pin, needs-review, generate packet `PKT-001` (pending), mark reviewed inside packet, inbox list/toggle/reopen/open, dashboard stats & audit events, export-audit event logged, reset, `?demo=inbox`/`?demo=dashboard` presets, and no literal markdown residue.
-**Not covered by E2E**: prediction/fluorescence view switching; **covered** feedback; undo/clear; actual clipboard copy/download content; other browsers/devices. **R5 partial**; **R6 not run** — no real-user results, no clinician review yet.
+**v0.4 automated E2E** (Chrome headless + CDP, 28/28 checks PASS; log `examples/output-sample/e2e-v04-28of28.txt`): consent required before loading; 4-layer upload via blob URLs; upload-mode source labels; demo Dice hidden; upload-mode back/hide/feedback; packet labels local upload / no real inference / no demo metrics; white-only upload blocks prediction; restore demo; reload resets to demo; no DICOM warning.
+**Not covered by E2E**: prediction/fluorescence view switching; **covered** feedback; undo/clear; actual clipboard copy/download content; other browsers/devices; **real DICOM, real model inference, automatic PHI detection**. **R5 partial**; **R6 not run** — no real-user results, no clinician review yet.
 
-So "R1–R4 + R7–R8 implemented (developer self-test)" means the features are implemented and the listed paths were self-tested; it does **not** mean every view/edge case was exercised. `examples/hui-yuan-tu/acceptance.json` records `self_test_coverage` explicitly.
+So "R1–R4 + R7–R9 implemented (developer self-test)" means the features are implemented and the listed paths were self-tested; it does **not** mean every view/edge case was exercised. `examples/hui-yuan-tu/acceptance.json` records `self_test_coverage` explicitly.
 
 ## What this is NOT
 
-- **Not a medical device**, **not clinically validated**, and not for diagnosis/treatment. Demo/illustrative data only.
+- **Not a medical device**, **not clinically validated**, and not for diagnosis/treatment. Built-in images are synthetic illustrations; local uploads are display-only and never sent to a server.
 - **Not a deployed hospital product**; no real patient data, no HIS/PACS integration.
 - **Not a model training/eval benchmark.** Bring your own model; this kit focuses on the adoption layer around it.
 - **Not a claim that a student project has clinical impact.** The reference demo is a design prototype with honest status labels.
@@ -147,7 +156,7 @@ If you need clinical evidence, you need the real path: clinician review, ethics/
 │  ├─ model-not-switched/       # evidence-boundary case
 │  └─ output-sample/            # sample output files from the skill
 ├─ demo/hui-yuan-tu/            # clickable reference implementation (demo data)
-├─ docs/                        # why adoption, install, agent compatibility, launch playbook, cross-link
+├─ docs/                        # why adoption, install, agent compatibility, data & open datasets, launch playbook, cross-link
 ├─ .github/ISSUE_TEMPLATE/      # clinical review / bug / feature
 ├─ Makefile                     # validate / test / integrity / demo
 ├─ CHANGELOG.md
@@ -163,6 +172,7 @@ If you need clinical evidence, you need the real path: clinician review, ethics/
 
 - [x] v0.1: skill + templates + acceptance validator + reference demo + worked case
 - [x] demo v0.3: review inbox + audit log + metrics dashboard + JSON/CSV export + Chrome CDP E2E 29/29 (local prototype; no backend/auth/real audit retention)
+- [x] demo v0.4: local image upload (blob URLs; never sent to a server; not persisted) + upload-mode labels + E2E 28/28; open-dataset research in `docs/data-and-open-datasets.md`
 - [x] DSH local skill loader tested (2026-12-20); [ ] v0.2: test more agent loaders; `adopt-brief` generator; more examples (radiology, pathology, triage); Chinese docs; demo GIF
 - [ ] v0.4: backend API/DB/login/roles/server-side audit; real user tests + clinician review; optional LLM adapter; more policy maps
 - [ ] **Wanted**: clinicians, med students, medical AI builders willing to review the kit or contribute a case. Open an issue → “Clinical/Product review”. Real critiques are more valuable than stars.

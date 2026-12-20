@@ -13,6 +13,20 @@
 - Demo data; non-clinical; not a medical device; no real patients/HIS/PACS; **R6 real-user testing not run**; no clinician review.
 - E2E is a self-test on one browser/OS and a subset of paths (not prediction/fluorescence, covered/undo/clear, actual downloaded file contents). E2E pass ≠ user usability/clinical safety.
 
+## Unreleased — demo v0.4 + real-image research (2026-12-20)
+
+### Added
+- **Local image upload** (v0.4): white-light original (required) + optional fluorescence / prediction / overlay; JPG/PNG/WebP; **not DICOM**; authorization/de-identification consent required; images displayed from `blob:` URLs **in memory only** — never sent to a server, never written to localStorage; restore demo / reload returns to demo images; missing optional views are disabled.
+- Upload-mode honesty: source labels switch to 本机上传图像 / 未上传服务器 / 未运行推理; AI summary shows 未运行真实模型 / 不适用 / — and hides demo disease/Dice numbers; review packet labels local upload and no real inference; upload mode footer boundary updated.
+- `docs/data-and-open-datasets.md` + `docs/open-dataset-list.csv`: open datasets (ToothFairy3, DENTEX, AbscessHeNe, STIR, TCIA, etc.), licenses, why no open paired jaw-osteomyelitis dataset was found, and a staged real-data/training roadmap; product references (Pearl, Overjet, Aidoc, etc.).
+- `examples/output-sample/e2e-v04-28of28.txt` (Chrome CDP E2E 28/28 PASS), v04 screenshots, R9 in `examples/hui-yuan-tu/acceptance.json`.
+- Demo landing page updated to v0.4; README explains built-in synthetic illustrations and the three real-data paths.
+
+### Boundaries
+- **No real AI inference** in v0.4: prediction/overlay must be supplied by the uploader; not a DICOM viewer; no automatic PHI detection; uploader responsible for authorization/de-identification.
+- Built-in images remain synthetic teaching illustrations; no open dataset images are bundled in this repo (licenses vary; some are NC/SA/DUA).
+- R6 real-user testing not run; no clinician review; no clinical validation; not a medical device; no backend/auth/real audit retention.
+
 ## v0.1 — 2026-12-20 (initial public draft)
 
 ### Added

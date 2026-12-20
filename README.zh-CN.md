@@ -15,7 +15,7 @@
 
 ![参考实现：回原图工作台](demo/hui-yuan-tu/screenshots/02_叠加复核_反馈.png)
 
-*参考实现：**回原图（Back-to-Original）** 影像 AI 采纳工作台 **v0.3 本机产品级原型**——演示数据、非临床；R1–R4 + R7–R8 已实现（开发+自动自测；覆盖为子集，详见 `README.md` 的 “What was actually self-tested”）、R5 部分、R6 真实用户测试未执行。仅浏览器 localStorage；无后端/登录/真实审计留存。*
+*参考实现：**回原图（Back-to-Original）** 影像 AI 采纳工作台 **v0.4 本机上传版**——内置图为**合成教学示意**（非真实患者）；R1–R4 + R7–R9 已实现（开发+自动自测；覆盖为子集，详见 `README.md` 的 “What was actually self-tested”）、R5 部分、R6 真实用户测试未执行。上传图仅本机内存、不上传服务器/不写localStorage；无后端/登录/真实审计留存。*
 
 ## 为什么做这个
 
@@ -45,7 +45,7 @@
 | **[scripts/validate_acceptance.py](scripts/validate_acceptance.py)** | 零依赖验收卡校验器：Given/When/Then、rollback/visibility/feedback/review 标签、证据状态、数据边界、过度宣称扫描 |
 | **[examples/hui-yuan-tu/](examples/hui-yuan-tu/)** | 完整案例：现场→adoption brief→R1–R8验收→T1–T5测试→30天试点 |
 | **[examples/model-not-switched/](examples/model-not-switched/)** | 证据边界示例（来自内部实验笔记）：0.9148 vs 0.9155，报告 p=0.535——不显著，不换模型；**样本数/聚合方式/检验方法/原始记录尚未核验** |
-| **[demo/hui-yuan-tu/](demo/hui-yuan-tu/)** | **v0.3 本机产品级原型**：四视图、一键回原图、标记显隐、漏标/误标/遮挡反馈、处置、复核包，新增**复核收件箱、审计日志、数据看板、JSON/CSV导出、重置**；仅浏览器 localStorage；无后端/登录/真实审计留存；演示数据，无真实患者 |
+| **[demo/hui-yuan-tu/](demo/hui-yuan-tu/)** | **v0.4 本机上传版**：在 v0.3（收件箱/审计/看板/导出/重置）之上新增**上传本机图像**（白光必选+荧光/预测/叠加可选；JPG/PNG/WebP；非DICOM）；上传图仅内存 blob URL，不上传服务器/不写localStorage/刷新恢复演示；上传模式隐藏演示Dice/疾病指标、复核包标“本机上传/未运行推理”；仍不运行真实推理、非临床；详见 `docs/data-and-open-datasets.md` |
 
 ## 快速开始（3种方式）
 

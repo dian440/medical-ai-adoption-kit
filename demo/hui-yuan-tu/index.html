@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>回原图 · 影像AI采纳工作台 v0.3｜本机产品级原型</title>
+<title>回原图 · 影像AI采纳工作台 v0.4｜本机上传版</title>
 <style>
 :root{--ink:#06101d;--panel:rgba(13,28,47,.86);--line:rgba(175,205,235,.16);--text:#eaf1f8;--muted:#9db0c5;--dim:#71869b;--gold:#d8b26e;--gold2:#f0d59b;--teal:#59c9d8;--red:#ff5f5f;--blue:#6fa9ff}
 *{box-sizing:border-box}body{margin:0;font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;background:radial-gradient(1000px 600px at 78% -10%,rgba(44,137,168,.18),transparent 60%),linear-gradient(155deg,#06101d,#081726 46%,#06111f);color:var(--text);min-height:100vh}
@@ -37,13 +37,13 @@ footer{border-top:1px solid var(--line);padding-top:16px;font-size:10.5px;color:
 
   <div class="hero">
     <div>
-      <span class="tag">OPEN-SOURCE LOCAL PRODUCT PROTOTYPE · v0.3</span>
+      <span class="tag">OPEN-SOURCE LOCAL PROTOTYPE · v0.4 — LOCAL IMAGE UPLOAD</span>
       <h1>让影像 AI 进科室，<br>让医生随时回到<em>原图</em>。</h1>
       <p class="lead">一个面向“基层影像 AI 临床采纳”的开源交互原型：AI 标记可以关掉，医生能一键回到白光原图，能标漏标/误标/遮挡，并把“需复核”交给上级。<b>先把“敢用”做出来，再接模型。</b></p>
-      <div class="chips"><span class="chip ok">v0.3 本机产品级原型 · E2E 29/29</span><span class="chip ok">R1–R4 + R7–R8 已实现</span><span class="chip warn">R5 部分</span><span class="chip warn">R6 真实用户测试未执行</span><span class="chip demo">演示数据 · 非临床 · 非器械 · 无后端</span><span class="chip">本机运行 · 不上传</span></div>
+      <div class="chips"><span class="chip ok">v0.4 本机上传版 · E2E 28/28</span><span class="chip ok">R1–R4 + R7–R9 已实现</span><span class="chip warn">R5 部分</span><span class="chip warn">R6 真实用户测试未执行</span><span class="chip demo">演示数据/本机上传 · 非临床 · 无真实推理</span><span class="chip">图像不上传服务器 · 刷新恢复演示</span></div>
       <div class="cta"><a class="btn gold" href="app/index.html">打开交互原型 →</a><a class="btn" href="README.md">查看 README / 边界</a></div>
     </div>
-    <div class="shot"><img src="screenshots/02_叠加复核_反馈.png" alt="回原图工作台 v0.3 叠加复核界面（演示数据）"><div class="caption">回原图 · 影像AI采纳工作台 v0.3｜截图为本机运行，演示态样例，非真实用户</div></div>
+    <div class="shot"><img src="screenshots/02_叠加复核_反馈.png" alt="回原图工作台 v0.4 叠加复核界面（演示数据）"><div class="caption">回原图 · 影像AI采纳工作台 v0.4｜内置图为合成教学示意（非真实患者）；截图为本机运行</div></div>
   </div>
 
   <div class="stats">
@@ -74,26 +74,27 @@ footer{border-top:1px solid var(--line);padding-top:16px;font-size:10.5px;color:
   <section id="accept">
     <div class="sec-h"><h2>验收状态：写得清，才敢被追问</h2><span>ACCEPTANCE · 开发自测 ≠ 用户验证</span></div>
     <table>
-      <thead><tr><th style="width:54px">编号</th><th style="width:150px">验收标准</th><th>v0.3 状态</th><th>说明 / 边界</th></tr></thead>
+      <thead><tr><th style="width:54px">编号</th><th style="width:150px">验收标准</th><th>v0.4 状态</th><th>说明 / 边界</th></tr></thead>
       <tbody>
         <tr><td>R1</td><td>一键回原图</td><td class="ok">已实现（开发自测）</td><td>金色按钮 / R 键；累计“本次回原图”次数。</td></tr>
         <tr><td>R2</td><td>四视图切换</td><td class="ok">已实现（开发自测）</td><td>白光/预测/叠加/荧光；互斥显示；不写回原图。手动自测记录覆盖白光/预测/叠加；荧光未单独点测。</td></tr>
         <tr><td>R3</td><td>标记显隐，不遮挡原图</td><td class="ok">已实现（开发自测）</td><td>叠加视图内“叠加标记显示”开关；预测通过切回原图/叠加不显示；连续透明度滑块未做。</td></tr>
         <tr><td>R4</td><td>漏标/误标/遮挡 + 本地记录</td><td class="ok">已实现（开发自测）</td><td>图上落点、编号、列表、撤销、清空、toast、localStorage；E2E覆盖漏标+复核；遮挡/撤销/清空与误标未逐一自动测。</td></tr>
-        <tr><td>R5</td><td>仅演示数据；显著标识；不接真实患者</td><td class="warn">部分</td><td>页面已标演示数据/非临床；本机存储；不接 HIS/PACS；无独立隐私审计。</td></tr>
+        <tr><td>R5</td><td>数据边界：演示/本机上传；不上传服务器</td><td class="warn">部分</td><td>演示数据/非临床；上传图仅浏览器内存、不写localStorage、刷新恢复演示；不接 HIS/PACS；无独立隐私审计/自动PHI检测。</td></tr>
         <tr><td>R6</td><td>3–5 位医学生/低年资医生真实用户测试</td><td class="todo">未执行</td><td>v57测试卡（T1–T5/U1–U5）已备；当前无真实用户/医生结果。</td></tr>
         <tr><td>R7</td><td>复核收件箱：待复核→已复核/重新打开</td><td class="ok">已实现；E2E 29/29</td><td>生成复核包 PKT-001；收件箱查看/标记/重开；本机localStorage；非真实审计。</td></tr>
         <tr><td>R8</td><td>审计日志 / 数据看板 / 导出 / 重置</td><td class="ok">已实现；E2E 29/29</td><td>关键事件日志、指标、审计JSON、指标CSV、重置；无后端；导出文件本机生成。</td></tr>
+        <tr><td>R9</td><td>上传本机图像（本机内存；不运行推理）</td><td class="ok">已实现；E2E 28/28</td><td>白光必选+荧光/预测/叠加可选；授权/去标识确认；blob URL；不上传/不持久化；上传模式隐藏演示指标；未提供视图禁用；仅JPG/PNG/WebP（非DICOM）。</td></tr>
       </tbody>
     </table>
-    <div class="card" style="margin-top:14px"><p><b>不冒充：</b>本页是本机产品级原型（v0.3）；收件箱/审计/看板均存浏览器localStorage，<b>无后端/登录/角色/真实审计留存</b>；界面里的漏标/误标/需复核/回原图1次是<b>演示态样例</b>，不是真实用户反馈；不运行真实推理；不是 Agent/大模型；不是医疗器械；未临床验证；未接真实患者。模型指标为演示数据；0.9148/0.9155/p=0.535 为内部实验笔记（n/方法待核）。</p></div>
+    <div class="card" style="margin-top:14px"><p><b>不冒充：</b>本页是本机原型（v0.4）；内置图为<b>合成教学示意</b>（不是真实患者）；上传功能<b>只加载你提供的图层，不运行真实AI推理、不上传服务器</b>；收件箱/审计/看板存 localStorage（上传图仅内存），<b>无后端/登录/真实审计留存</b>；界面漏标/误标等为演示态样例；不是医疗器械；未临床验证；R6 真实用户测试未执行。真实影像数据路径见 <code>docs/data-and-open-datasets.md</code>。</p></div>
   </section>
 
   <section id="next">
-    <div class="sec-h"><h2>v0.3：把“学生 demo”做成可演示的产品闭环</h2><span>WHAT'S NEW · NEXT</span></div>
+    <div class="sec-h"><h2>v0.4：开放真实图像入口（本机）+ 开源数据研究</h2><span>WHAT'S NEW · NEXT</span></div>
     <div class="cols">
-      <div class="card"><h3>v0.3 已实现（本机）</h3><p>在 v0.2 的四视图/回原图/显隐/反馈/处置/复核包之上，新增：<b>上级复核收件箱</b>（PKT-001，待复核→已复核/重开）、<b>审计日志</b>（视图/回原图/反馈/复核/导出等）、<b>数据看板</b>（回原图次数、反馈分布、复核包状态、日志）、<b>审计JSON/指标CSV导出</b>、<b>重置演示</b>；Chrome CDP E2E <b>29/29</b> 通过。仍为本机localStorage、无后端/登录/真实审计留存。</p></div>
-      <div class="card"><h3>v0.4 计划（未做）</h3><p>后端 API + 数据库 + 登录/角色/权限 + 服务端审计 + 部署；真实用户测试（T1–T5/U1–U5）+ 1–2位医生/行业评审；按真实反馈迭代。<b>仍仅演示/脱敏数据，不接真实患者；不做临床验证/医疗器械宣称。</b></p></div>
+      <div class="card"><h3>v0.4 已实现（本机）</h3><p>保留 v0.3 的复核收件箱/审计/看板/导出/重置，新增：<b>上传本机图像</b>（白光必选+荧光/预测/叠加可选；授权/去标识确认；JPG/PNG/WebP，暂不支持DICOM）；<b>只在本机内存显示</b>（blob URL；不上传、不写localStorage、刷新恢复演示）；上传模式隐藏演示Dice/疾病指标，复核包标注“本机上传/未运行推理”；未提供视图禁用。<b>E2E 28/28</b>。</p></div>
+      <div class="card"><h3>下一步（未做）</h3><p>①用公开数据（DENTEX/ToothFairy3/AbscessHeNe/STIR）做真实影像 baseline，明确“非骨髓炎/非临床”；②DICOM/窗宽窗位/PACS；③医院合作+伦理+去标识标注，才训练骨髓炎模型；④本地模型 adapter（MONAI/nnU-Net/MedSAM）→ 预测/叠加→回原图→复核。<b>当前不运行真实推理；不接真实患者；不做临床/器械宣称。</b></p></div>
     </div>
   </section>
 
@@ -103,7 +104,7 @@ footer{border-top:1px solid var(--line);padding-top:16px;font-size:10.5px;color:
   </div>
 
   <footer>
-    <div class="footrow"><span>回原图 · 影像 AI 采纳工作台 v0.3 · 本机产品级原型（演示数据/非临床验证/非医疗器械/无后端）</span><span>孙浴滇｜智能医学工程 2024级｜2028届</span></div>
+    <div class="footrow"><span>回原图 · 影像 AI 采纳工作台 v0.4 · 本机上传原型（内置为合成示意/上传仅本机显示/非临床/非医疗器械/无真实推理）</span><span>孙浴滇｜智能医学工程 2024级｜2028届</span></div>
     <div style="margin-top:8px">政策来源：十五五规划纲要（gov.cn，2026-03-13）；国卫办规划发〔2025〕30号（gov.cn，2025-10-20）。本页为个人学习/备赛作品，不代表任何公司/医院；未获任何机构背书。</div>
   </footer>
 </div>

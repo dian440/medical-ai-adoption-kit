@@ -1,12 +1,12 @@
 {
   "title": "回原图 (Back-to-Original) — medical imaging AI adoption workbench",
-  "version": "0.3",
+  "version": "0.4",
   "stage": "prototype",
   "evidence_status": "developer_self_test",
-  "self_test_coverage": "v0.2 manual Chrome self-test 2026-12-20: R1 return-to-original; R2 white/prediction/overlay views seen (fluorescence not individually logged); R3 overlay hidden/restored; R4 miss+false pins, needs-review, review packet open (covered/undo/clear not individually exercised). v0.3 automated Chrome-CDP E2E 2026-12-20: 29/29 checks PASS covering overlay/hide/back, miss feedback, needs-review, packet PKT-001, mark reviewed, inbox toggle/reopen/open, dashboard stats, audit events, export-audit event, reset, presets. Not covered: prediction/fluorescence switching, covered/undo/clear, actual clipboard/download file contents, other browsers. R5 partial. R6 not run. No clinician review.",
+  "self_test_coverage": "v0.2 manual Chrome self-test 2026-12-20: R1; R2 white/prediction/overlay seen (fluorescence not individually logged); R3 overlay hidden/restored; R4 miss+false, needs-review, packet open (covered/undo/clear not individually exercised). v0.3 automated Chrome-CDP E2E: 29/29 PASS (overlay/hide/back, miss, needs-review, PKT-001, review/reopen/open, dashboard, audit, export event, reset, presets). v0.4 automated Chrome-CDP E2E: 28/28 PASS focused on local upload (consent required, 4-layer upload via blob URL, upload-mode labels/hidden demo metrics, upload packet source boundary, white-only missing views blocked, restore demo, reload resets to demo, no DICOM warning). Not covered: prediction/fluorescence switching, covered/undo/clear, actual clipboard/download file contents, real DICOM, real model inference, PHI auto-detection, other browsers. R5 partial. R6 not run. No clinician review.",
   "data_boundary": "Demo/simulated data only; no real patient data; no HIS/PACS integration; feedback stays in browser localStorage.",
   "not_clinical_validation": true,
-  "non_clinical_statement": "This is a local product-grade prototype (browser localStorage; demo data; precomputed output; no backend/auth/real audit retention); not a medical device; not clinically validated; R6 real-user testing not run.",
+  "non_clinical_statement": "This is a local prototype (browser localStorage; demo data or user-uploaded images shown in memory only; precomputed demo output when in demo mode; no real inference; no upload of images; no backend/auth/real audit retention); not a medical device; not clinically validated; R6 real-user testing not run.",
   "requirements": [
     {
       "id": "R1",
@@ -87,6 +87,16 @@
       "tags": ["visibility", "review", "data-boundary"],
       "status": "implemented_self_test",
       "evidence": "v0.3 demo; Chrome CDP E2E 2026-12-20 29/29 PASS (dashboard stats, audit events, export-audit event logged, reset counts); actual downloaded file contents not asserted by E2E; no backend/real audit retention"
+    },
+    {
+      "id": "R9",
+      "title": "Local image upload: consent, memory-only display, honest source labels",
+      "given": "The user has authorized, de-identified JPG/PNG/WebP images (not DICOM) and opens Upload local images.",
+      "when": "They select a white-light original and optional fluorescence/prediction/overlay, tick consent, and load; or restore demo / reload.",
+      "then": "Without consent nothing loads; after loading the source pill/title/tags read 本机上传图像/未上传服务器/未运行推理; AI summary shows 未运行真实模型/不适用/— and hides demo Dice; the review packet labels 本机上传图像 and says no real inference; missing optional views cannot be selected; restore or reload returns to demo assets; uploaded images are blob URLs and are not sent to a server or written to localStorage.",
+      "tags": ["data-boundary", "visibility", "review"],
+      "status": "implemented_self_test",
+      "evidence": "v0.4 demo (demo/hui-yuan-tu/app/index.html); Chrome CDP E2E 2026-12-20 28/28 PASS (examples/output-sample/e2e-v04-28of28.txt); uploads are blob URLs in memory only; no DICOM; no real inference; no automatic PHI detection"
     }
   ]
 }
