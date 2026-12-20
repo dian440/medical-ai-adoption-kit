@@ -1,0 +1,92 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>回原图 v0.4｜5–10 分钟测评 & 反馈收集</title>
+<style>
+:root{--bg:#06101d;--panel:#0c1d31;--line:rgba(175,205,235,.18);--text:#eaf1f8;--muted:#9db0c5;--gold:#f0d59b;--gold2:#d8b26e;--ok:#a9efd2}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 500px at 85% -10%,rgba(65,160,185,.22),transparent 60%),linear-gradient(155deg,#06101d,#0a1a2e 55%,#06101d);color:var(--text);font-family:"Microsoft YaHei","PingFang SC",Arial,sans-serif;line-height:1.75}
+.wrap{max-width:1040px;margin:0 auto;padding:34px 22px 46px}
+.kicker{font-size:12px;letter-spacing:.14em;color:var(--gold);text-transform:uppercase}
+h1{font-size:38px;line-height:1.25;margin:12px 0 10px;letter-spacing:.02em}h1 em{font-style:normal;color:var(--gold)}
+.lead{font-size:15px;color:#c5d4e5;max-width:840px;margin:0 0 16px}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 20px}.chip{font-size:11px;padding:6px 10px;border:1px solid var(--line);border-radius:20px;color:#c5d4e5;background:rgba(8,22,38,.6)}.chip.ok{color:var(--ok);border-color:rgba(87,214,160,.4)}.chip.gold{color:var(--gold);border-color:rgba(216,178,110,.45)}
+.grid{display:grid;grid-template-columns:1fr .95fr;gap:20px;align-items:start}
+.card{border:1px solid var(--line);border-radius:14px;background:linear-gradient(155deg,rgba(14,31,51,.9),rgba(9,22,39,.86));padding:18px 20px;margin-bottom:14px}
+.card h2{font-size:17px;margin:0 0 8px;color:var(--gold)}.card p,.card li{font-size:13px;color:#c9d7e6;line-height:1.8}.card ul{padding-left:20px;margin:4px 0 0}
+.shot{width:100%;border-radius:10px;border:1px solid var(--line);display:block}.cap{font-size:10px;color:#7f94a8;margin-top:6px;line-height:1.6}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 0}.btn{display:inline-flex;align-items:center;gap:6px;text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:12.5px;color:#eaf1f8;background:rgba(10,25,42,.65);cursor:pointer;font-family:inherit}.btn.gold{background:linear-gradient(135deg,#e4c283,#bd9250);color:#142132;border-color:rgba(216,178,110,.7);font-weight:700}.btn:hover{border-color:var(--gold)}
+.questions{list-style:none;padding:0;margin:0;counter-reset:q}.questions li{counter-increment:q;padding-left:30px;position:relative;margin:10px 0}.questions li:before{content:counter(q);position:absolute;left:0;top:2px;width:21px;height:21px;border-radius:50%;background:rgba(216,178,110,.15);border:1px solid rgba(216,178,110,.45);color:var(--gold);font-size:11px;display:grid;place-items:center}
+textarea{width:100%;min-height:170px;background:#071626;color:#e8f0f8;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:12px;line-height:1.65;font-family:inherit}
+.qr{background:#fff;border-radius:12px;padding:10px;width:170px;height:170px;display:block;margin:8px 0}.qrrow{display:flex;gap:14px;align-items:center;margin-top:8px}.qrrow small{color:var(--muted);font-size:11px;line-height:1.65}
+.bound{border-left:2px solid var(--gold2);padding:8px 0 8px 12px;color:#b9c9d9;font-size:11px;line-height:1.75;margin-top:10px}
+footer{border-top:1px solid var(--line);margin-top:22px;padding-top:12px;font-size:10.5px;color:#7e92a6;line-height:1.7}
+a{color:var(--gold)}.muted{color:var(--muted)}
+@media(max-width:860px){.grid{grid-template-columns:1fr}h1{font-size:29px}.qrrow{flex-direction:column;align-items:flex-start}}
+</style>
+</head>
+<body><div class="wrap">
+<div class="kicker">BETA FEEDBACK · 回原图 v0.4</div>
+<h1>花 5–10 分钟，帮我们挑毛病。<br>只说<em>最不真实的一步</em>。</h1>
+<p class="lead">我们在做一个面向“医疗 AI 临床采纳”的开源原型：<b>回原图工作台 v0.4</b>。它不是又一个模型 demo，而是医生侧的回退/反馈/复核工作流。想找 5–10 位真实体验者试用并留下批评；不要求好评，不求 star。</p>
+<div class="chips"><span class="chip gold">5–10 分钟</span><span class="chip ok">可匿名</span><span class="chip">不运行真实 AI 推理</span><span class="chip">不上传服务器</span><span class="chip">非临床 · 非医疗器械</span><span class="chip">公开数据 DENTEX 示例</span></div>
+<div class="grid">
+  <div>
+    <div class="card">
+      <h2>怎么试（4 步）</h2>
+      <ul>
+        <li>打开 <a href="https://dian440.github.io/medical-ai-adoption-kit/demo/hui-yuan-tu/app/index.html" target="_blank" rel="noopener">线上 Demo</a>（Chrome/Edge；手机也能看，操作建议桌面）。</li>
+        <li>点右上 <b>「上传本机图像」</b> → 选一张你<b>有权使用、已去标识</b>的图（JPG/PNG/WebP；<b>暂不支持 DICOM</b>）；没有图可用 <a href="https://github.com/dian440/medical-ai-adoption-kit/blob/main/docs/real-example/README.md" target="_blank" rel="noopener">DENTEX 示例</a>（真实全景牙片 + 人工 GT 标注；CC BY-NC-SA 4.0；非 AI 预测）。</li>
+        <li>勾选授权/去标识确认 → 加载 → 试：叠加 ↔ 回到原图 / 关标记 / 标漏标·误标 / 需复核 / 生成复核包 / 复核收件箱 / 数据看板。</li>
+        <li>在 <a href="https://github.com/dian440/medical-ai-adoption-kit/issues/1" target="_blank" rel="noopener">GitHub Issue #1</a> 留言，或直接在你看到帖子的评论区回答下面 5 问（可匿名）。</li>
+      </ul>
+      <div class="btns"><a class="btn gold" href="https://github.com/dian440/medical-ai-adoption-kit/issues/1" target="_blank" rel="noopener">去 GitHub Issue #1 留言 →</a><a class="btn" href="https://dian440.github.io/medical-ai-adoption-kit/demo/hui-yuan-tu/app/index.html" target="_blank" rel="noopener">打开线上 Demo</a></div>
+    </div>
+    <div class="card">
+      <h2>想听你说的 5 件事</h2>
+      <ol class="questions">
+        <li><b>最不真实/最不放心的一步</b>是什么？（界面/流程/文案都可以）</li>
+        <li>如果进科室/团队，还<b>缺什么</b>？（数据、培训、合规、接口、责任分工……）</li>
+        <li>如果只能先改 <b>1 件事</b>，改什么？</li>
+        <li>哪一步你<b>没看懂/卡住</b>？用了多久？</li>
+        <li>你的角色（可匿名）+ 浏览器/设备；是否愿意再看 v0.5。</li>
+      </ol>
+      <p class="muted" style="font-size:11px;margin:8px 0 0">也可以在评论区按：`角色｜最不真实的一步｜最想先改1件事｜是否愿意再看` 回答。</p>
+    </div>
+    <div class="card">
+      <h2>复制反馈模板（发评论区/私信都可以）</h2>
+      <textarea id="tpl" readonly>角色（可匿名）：
+浏览器/设备：
+1. 最不真实/最不放心的一步：
+2. 进科室/团队还缺什么：
+3. 如果只先改1件事：
+4. 哪里没看懂/卡住：
+5. 是否愿意再看v0.5：</textarea>
+      <div class="btns"><button class="btn gold" id="copyBtn">复制模板</button><span class="muted" id="copyMsg" style="font-size:11px;align-self:center"></span></div>
+    </div>
+  </div>
+  <div>
+    <div class="card">
+      <h2>实机截图（v0.4 本机上传）</h2>
+      <img class="shot" src="docs/real-example/dentex-upload-demo.png" alt="回原图 v0.4 上传真实 DENTEX 全景牙片 + 人工 GT 标注">
+      <div class="cap">真实 DENTEX val_15 全景牙片 + DENTEX 人工标注叠加（<b>非 AI 预测</b>）；本机上传/仅内存显示；未运行真实推理；非临床。图/截图 CC BY-NC-SA 4.0，与 MIT 代码许可分开；详见 <a href="docs/real-example/README.md">许可说明</a>。</div>
+    </div>
+    <div class="card">
+      <h2>扫码直达本页 / 反馈入口</h2>
+      <div class="qrrow"><img class="qr" src="docs/qr-feedback.png" alt="反馈页二维码"><small>微信/浏览器扫码打开本页；<br>也可直接访问：<br><a href="https://dian440.github.io/medical-ai-adoption-kit/feedback.html">dian440.github.io/medical-ai-adoption-kit/feedback.html</a><br><br>反馈入口：<br><a href="https://github.com/dian440/medical-ai-adoption-kit/issues/1">GitHub Issue #1</a><br>也可在你看到帖子的评论区直接回答。</small></div>
+    </div>
+    <div class="card">
+      <h2>边界（请先读）</h2>
+      <p style="margin:0">v0.4 <b>不运行真实 AI 推理</b>；预测/叠加图层需上传者自行提供；内置图为合成教学示意；公开示例是 DENTEX 真实全景牙片 + <b>人工 GT 标注（不是 AI 预测）</b>，不是骨髓炎/ICG。上传图像只在浏览器内存，不上传服务器、不写 localStorage、刷新恢复演示；无后端/登录/真实审计留存。非临床、非医疗器械、无临床验证；R6 真实用户测试尚未执行。请勿上传可识别患者信息/医院内部资料。</p>
+    </div>
+  </div>
+</div>
+<footer>回原图 · 影像AI采纳工作台 v0.4｜开源项目 medical-ai-adoption-kit：<a href="https://github.com/dian440/medical-ai-adoption-kit">github.com/dian440/medical-ai-adoption-kit</a> ｜ 本页为反馈收集页，不含任何真实患者数据；DENTEX 图/截图仅非商业研究用途（CC BY-NC-SA 4.0）。</footer>
+</div>
+<script>
+const btn=document.getElementById('copyBtn'); const tpl=document.getElementById('tpl'); const msg=document.getElementById('copyMsg');
+btn.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(tpl.value); msg.textContent='已复制，可粘贴到评论区/Issue';}catch(e){tpl.select(); msg.textContent='请手动全选复制';}});
+</script>
+</body></html>
+

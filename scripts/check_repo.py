@@ -44,6 +44,7 @@ REQUIRED = [
     "docs/agent-compatibility.md", "docs/social-preview.png",
     "docs/real-example/dentex-upload-demo.png", "docs/real-example/README.md",
     "docs/real-example/demo-v04.gif",
+    "feedback.html", "docs/qr-feedback.png",
 ]
 
 

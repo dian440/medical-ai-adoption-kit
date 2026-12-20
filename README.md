@@ -12,7 +12,7 @@
 [![Not medical advice](https://img.shields.io/badge/Not-medical%20advice-c0392b)](#-what-this-is-not)
 [![Status v0.1](https://img.shields.io/badge/Status-v0.1%20draft-orange)](#roadmap)
 
-**Repo:** https://github.com/dian440/medical-ai-adoption-kit · [中文 README](README.zh-CN.md) · [Quickstart](#-quickstart-3-ways) · [Reference demo](demo/hui-yuan-tu/) · [Examples](examples/) · [Launch playbook](docs/launch-playbook.md)
+**Repo:** https://github.com/dian440/medical-ai-adoption-kit · [中文 README](README.zh-CN.md) · [Quickstart](#-quickstart-3-ways) · [Reference demo](demo/hui-yuan-tu/) · [Examples](examples/) · **[5–10 min beta feedback page](https://dian440.github.io/medical-ai-adoption-kit/feedback.html) / [Issue #1](https://github.com/dian440/medical-ai-adoption-kit/issues/1)** · [Launch playbook](docs/launch-playbook.md)
 
 ![Reference demo: back-to-original workbench](demo/hui-yuan-tu/screenshots/02_叠加复核_反馈.png)
 
